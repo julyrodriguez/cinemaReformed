@@ -26,6 +26,7 @@ import {
 import { auth, CINES_COLLECTION, db } from "@/lib/firebaseConfig";
 import { useAuthUser } from "@/lib/useAuthUser";
 import { useAppLayout } from "@/lib/useAppLayout";
+import { COLORS } from "@/lib/theme";
 import SEOHead from "@/components/SEOHead";
 
 dayjs.locale("es");
@@ -927,7 +928,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
           {/* Centered Date navigator */}
           <View style={s.dateNavCentered}>
             <TouchableOpacity style={s.iconBtn} onPress={() => shiftDate(-1)}>
-              <MaterialCommunityIcons name="chevron-left" size={22} color="#0f172a" />
+              <MaterialCommunityIcons name="chevron-left" size={22} color={COLORS.text} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -935,18 +936,18 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
               onPress={() => setShowCalendarModal(true)}
               activeOpacity={0.75}
             >
-              <MaterialCommunityIcons name="calendar" size={16} color="#dc2626" />
+              <MaterialCommunityIcons name="calendar" size={16} color={COLORS.primary} />
               <Text style={s.dateText}>{formatYmdShort(selectedDate)}</Text>
               {selectedDate === todayYmd && (
                 <View style={s.todayTag}>
                   <Text style={s.todayTagText}>HOY</Text>
                 </View>
               )}
-              <MaterialCommunityIcons name="chevron-down" size={16} color="#64748b" />
+              <MaterialCommunityIcons name="chevron-down" size={16} color={COLORS.muted} />
             </TouchableOpacity>
 
             <TouchableOpacity style={s.iconBtn} onPress={() => shiftDate(1)}>
-              <MaterialCommunityIcons name="chevron-right" size={22} color="#0f172a" />
+              <MaterialCommunityIcons name="chevron-right" size={22} color={COLORS.text} />
             </TouchableOpacity>
 
             {selectedDate !== todayYmd && (
@@ -965,7 +966,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                 setShowCreateDayModal(true);
               }}
             >
-              <MaterialCommunityIcons name="calendar-plus" size={16} color="#334155" />
+              <MaterialCommunityIcons name="calendar-plus" size={16} color={COLORS.textSoft} />
               <Text style={s.secondaryBtnText}>Crear día</Text>
             </TouchableOpacity>
 
@@ -977,9 +978,9 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                   onPress={() => callServerGenerate(selectedDate)}
                 >
                   {syncingAuto ? (
-                    <ActivityIndicator size="small" color="#dc2626" />
+                    <ActivityIndicator size="small" color={COLORS.primary} />
                   ) : (
-                    <MaterialCommunityIcons name="refresh" size={16} color="#dc2626" />
+                    <MaterialCommunityIcons name="refresh" size={16} color={COLORS.primary} />
                   )}
                   <Text style={s.primaryOutlineBtnText}>Actualizar info automática</Text>
                 </TouchableOpacity>
@@ -1003,12 +1004,12 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
         {/* Body */}
         {loading ? (
           <View style={s.centerBox}>
-            <ActivityIndicator size="large" color="#dc2626" />
+            <ActivityIndicator size="large" color={COLORS.primary} />
             <Text style={s.loadingText}>Cargando checklist del {formatYmdShort(selectedDate)}...</Text>
           </View>
         ) : !currentDoc ? (
           <View style={s.emptyDayCard}>
-            <MaterialCommunityIcons name="calendar-alert" size={44} color="#64748b" />
+            <MaterialCommunityIcons name="calendar-alert" size={44} color={COLORS.muted} />
             <Text style={s.emptyDayTitle}>
               No hay checklist generado para el {formatYmdShort(selectedDate)}
             </Text>
@@ -1040,6 +1041,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                     value={responsable}
                     onChangeText={setResponsable}
                     placeholder="Nombre del proyectorista / responsable..."
+                    placeholderTextColor={COLORS.muted}
                     editable={!readOnly}
                   />
                 </View>
@@ -1165,9 +1167,9 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                       key={b.tipo}
                       style={[
                         s.barcoCard,
-                        isExp && { borderColor: "#fca5a5", backgroundColor: "#fef2f2" },
-                        isWarn && { borderColor: "#fcd34d", backgroundColor: "#fffbeb" },
-                        isOk && { borderColor: "#86efac", backgroundColor: "#f0fdf4" },
+                        isExp && { borderColor: COLORS.danger, backgroundColor: COLORS.dangerSoft },
+                        isWarn && { borderColor: COLORS.warningBorder, backgroundColor: COLORS.warningBg },
+                        isOk && { borderColor: COLORS.successBorder, backgroundColor: COLORS.successBg },
                       ]}
                     >
                       <Text style={s.barcoTitle}>Tipo {b.tipo} ({b.periodoDias} días)</Text>
@@ -1205,7 +1207,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
 
               {!currentDoc.lamparas?.alertas || currentDoc.lamparas.alertas.length === 0 ? (
                 <View style={s.okBanner}>
-                  <MaterialCommunityIcons name="check-circle-outline" size={18} color="#166534" />
+                  <MaterialCommunityIcons name="check-circle-outline" size={18} color={COLORS.success} />
                   <Text style={s.okBannerText}>
                     Todas las lámparas tienen 400 horas o más restantes.
                   </Text>
@@ -1227,15 +1229,15 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
 
                       <Text style={s.itemSub}>
                         Con un uso de 10 hs/día quedan {al.diasCalculados} días. Cambio estimado entre{" "}
-                        <Text style={{ fontWeight: "700", color: "#0f172a" }}>
+                        <Text style={{ fontWeight: "700", color: COLORS.text }}>
                           {formatYmdShort(al.fechaInicioVentana)}
                         </Text>{" "}
                         y{" "}
-                        <Text style={{ fontWeight: "700", color: "#0f172a" }}>
+                        <Text style={{ fontWeight: "700", color: COLORS.text }}>
                           {formatYmdShort(al.fechaFinVentana)}
                         </Text>{" "}
                         (Exacto en Posición 3:{" "}
-                        <Text style={{ fontWeight: "700", color: "#dc2626" }}>
+                        <Text style={{ fontWeight: "700", color: COLORS.danger }}>
                           {formatYmdShort(al.fechaExacta)}
                         </Text>
                         ).
@@ -1277,12 +1279,14 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                     value={newItemText}
                     onChangeText={setNewItemText}
                     placeholder="Ítem / Título de la novedad (ej: Sala 4 audio, UPS, etc.)"
+                    placeholderTextColor={COLORS.muted}
                   />
                   <TextInput
                     style={[s.input, { minHeight: 68, textAlignVertical: "top" }]}
                     value={newCommentText}
                     onChangeText={setNewCommentText}
                     placeholder="Comentario o detalle..."
+                    placeholderTextColor={COLORS.muted}
                     multiline
                   />
                   <View style={{ flexDirection: "row", gap: 8 }}>
@@ -1330,13 +1334,13 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
                             style={s.iconBtn}
                             onPress={() => handleEditNovedad(n)}
                           >
-                            <MaterialCommunityIcons name="pencil-outline" size={16} color="#334155" />
+                            <MaterialCommunityIcons name="pencil-outline" size={16} color={COLORS.textSoft} />
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={s.iconBtn}
                             onPress={() => handleDeleteNovedad(n.id)}
                           >
-                            <MaterialCommunityIcons name="trash-can-outline" size={16} color="#dc2626" />
+                            <MaterialCommunityIcons name="trash-can-outline" size={16} color={COLORS.danger} />
                           </TouchableOpacity>
                         </View>
                       )}
@@ -1367,6 +1371,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
               value={customDateInput}
               onChangeText={setCustomDateInput}
               placeholder="YYYY-MM-DD"
+              placeholderTextColor={COLORS.muted}
             />
             <View style={s.modalActions}>
               <TouchableOpacity
@@ -1428,7 +1433,7 @@ export default function ChecklistDiarioScreen({ readOnly = false }: { readOnly?:
 const s = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#f8fafc",
+    backgroundColor: COLORS.bg,
   },
   scrollContent: {
     padding: 20,
@@ -1441,10 +1446,10 @@ const s = StyleSheet.create({
     padding: 12,
   },
   headerCard: {
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: COLORS.border,
     padding: 16,
     gap: 14,
   },
@@ -1466,20 +1471,20 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#f1f5f9",
+    backgroundColor: COLORS.bg,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
+    borderColor: COLORS.border,
   },
   dateText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
   },
   todayTag: {
-    backgroundColor: "#dc2626",
+    backgroundColor: COLORS.primary,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 1,
@@ -1499,14 +1504,14 @@ const s = StyleSheet.create({
     padding: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
-    backgroundColor: "#ffffff",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.card,
   },
   primaryBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#dc2626",
+    backgroundColor: COLORS.primary,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 8,
@@ -1520,15 +1525,15 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#fff5f5",
+    backgroundColor: COLORS.primarySoft,
     borderWidth: 1,
-    borderColor: "#fecaca",
+    borderColor: COLORS.primary,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 8,
   },
   primaryOutlineBtnText: {
-    color: "#dc2626",
+    color: COLORS.primary,
     fontSize: 13,
     fontWeight: "700",
   },
@@ -1536,15 +1541,15 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#f1f5f9",
+    backgroundColor: COLORS.bg,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
+    borderColor: COLORS.border,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 8,
   },
   secondaryBtnText: {
-    color: "#334155",
+    color: COLORS.textSoft,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -1552,7 +1557,9 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#0f172a",
+    backgroundColor: "#27272A",
+    borderWidth: 1,
+    borderColor: COLORS.border,
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: 8,
@@ -1568,14 +1575,14 @@ const s = StyleSheet.create({
     gap: 12,
   },
   loadingText: {
-    color: "#64748b",
+    color: COLORS.muted,
     fontSize: 14,
   },
   emptyDayCard: {
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: COLORS.border,
     padding: 32,
     alignItems: "center",
     gap: 8,
@@ -1583,20 +1590,20 @@ const s = StyleSheet.create({
   emptyDayTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
     textAlign: "center",
   },
   emptyDaySub: {
     fontSize: 13,
-    color: "#64748b",
+    color: COLORS.muted,
     textAlign: "center",
     maxWidth: 480,
   },
   card: {
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: COLORS.border,
     padding: 16,
   },
   responsableRow: {
@@ -1607,26 +1614,27 @@ const s = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#475569",
+    color: COLORS.textSoft,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#cbd5e1",
+    borderColor: COLORS.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 14,
-    color: "#0f172a",
-    backgroundColor: "#ffffff",
+    color: COLORS.text,
+    backgroundColor: COLORS.bg,
   },
   inputDisabled: {
-    backgroundColor: "#f1f5f9",
-    color: "#64748b",
+    backgroundColor: COLORS.bg,
+    color: COLORS.muted,
+    opacity: 0.7,
   },
   metaSmall: {
     fontSize: 11,
-    color: "#64748b",
+    color: COLORS.muted,
     marginTop: 6,
   },
   sectionHeader: {
@@ -1639,7 +1647,7 @@ const s = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#dc2626",
+    backgroundColor: COLORS.primary,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1651,41 +1659,45 @@ const s = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
     flex: 1,
   },
   autoTag: {
-    backgroundColor: "#e0f2fe",
+    backgroundColor: COLORS.infoBg,
+    borderWidth: 1,
+    borderColor: COLORS.infoBorder,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   autoTagText: {
-    color: "#0369a1",
+    color: COLORS.info,
     fontSize: 11,
     fontWeight: "700",
   },
   manualTag: {
-    backgroundColor: "#fef3c7",
+    backgroundColor: COLORS.warningBg,
+    borderWidth: 1,
+    borderColor: COLORS.warningBorder,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   manualTagText: {
-    color: "#92400e",
+    color: COLORS.warning,
     fontSize: 11,
     fontWeight: "700",
   },
   subSectionLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#475569",
+    color: COLORS.textSoft,
     textTransform: "uppercase",
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 13,
-    color: "#64748b",
+    color: COLORS.muted,
     fontStyle: "italic",
   },
   itemRow: {
@@ -1696,26 +1708,26 @@ const s = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
-    backgroundColor: "#f8fafc",
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.bg,
     flexWrap: "wrap",
   },
   itemRowHighlight: {
-    backgroundColor: "#eff6ff",
-    borderColor: "#93c5fd",
+    backgroundColor: COLORS.infoBg,
+    borderColor: COLORS.infoBorder,
   },
   itemTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
   },
   itemSub: {
     fontSize: 12,
-    color: "#475569",
+    color: COLORS.textSoft,
     marginTop: 2,
   },
   hoyChip: {
-    backgroundColor: "#2563eb",
+    backgroundColor: COLORS.info,
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -1739,14 +1751,14 @@ const s = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
   },
-  chipOk: { backgroundColor: "#dcfce7" },
-  chipOkText: { color: "#166534" },
-  chipWarn: { backgroundColor: "#fef3c7" },
-  chipWarnText: { color: "#92400e" },
-  chipDanger: { backgroundColor: "#fee2e2" },
-  chipDangerText: { color: "#991b1b" },
-  chipNeutral: { backgroundColor: "#e2e8f0" },
-  chipNeutralText: { color: "#334155" },
+  chipOk: { backgroundColor: COLORS.successBg, borderWidth: 1, borderColor: COLORS.successBorder },
+  chipOkText: { color: COLORS.success },
+  chipWarn: { backgroundColor: COLORS.warningBg, borderWidth: 1, borderColor: COLORS.warningBorder },
+  chipWarnText: { color: COLORS.warning },
+  chipDanger: { backgroundColor: COLORS.dangerSoft, borderWidth: 1, borderColor: COLORS.danger },
+  chipDangerText: { color: COLORS.danger },
+  chipNeutral: { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border },
+  chipNeutralText: { color: COLORS.textSoft },
   barcoGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1756,41 +1768,41 @@ const s = StyleSheet.create({
     flexGrow: 1,
     minWidth: 180,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
+    borderColor: COLORS.border,
     borderRadius: 8,
     padding: 12,
-    backgroundColor: "#f8fafc",
+    backgroundColor: COLORS.bg,
   },
   barcoTitle: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
   },
   barcoDays: {
     fontSize: 16,
     fontWeight: "800",
-    color: "#0f172a",
+    color: COLORS.text,
     marginTop: 4,
   },
   okBanner: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: "#f0fdf4",
+    backgroundColor: COLORS.successBg,
     borderWidth: 1,
-    borderColor: "#bbf7d0",
+    borderColor: COLORS.successBorder,
     padding: 12,
     borderRadius: 8,
   },
   okBannerText: {
-    color: "#166534",
+    color: COLORS.success,
     fontWeight: "600",
     fontSize: 13,
   },
   lampAlertCard: {
     borderWidth: 1,
-    borderColor: "#fecaca",
-    backgroundColor: "#fff5f5",
+    borderColor: COLORS.danger,
+    backgroundColor: COLORS.dangerSoft,
     borderRadius: 10,
     padding: 12,
     gap: 8,
@@ -1805,7 +1817,7 @@ const s = StyleSheet.create({
   lampAlertTitle: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
   },
   windowGrid: {
     flexDirection: "row",
@@ -1816,48 +1828,48 @@ const s = StyleSheet.create({
   windowCell: {
     flexGrow: 1,
     minWidth: 74,
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.card,
     borderWidth: 1,
-    borderColor: "#cbd5e1",
+    borderColor: COLORS.border,
     borderRadius: 6,
     paddingVertical: 6,
     paddingHorizontal: 6,
     alignItems: "center",
   },
   windowCellExact: {
-    borderColor: "#dc2626",
+    borderColor: COLORS.danger,
     borderWidth: 2,
-    backgroundColor: "#fee2e2",
+    backgroundColor: COLORS.dangerSoft,
   },
   windowPos: {
     fontSize: 10,
     fontWeight: "700",
-    color: "#64748b",
+    color: COLORS.muted,
   },
   windowPosExact: {
-    color: "#991b1b",
+    color: COLORS.danger,
   },
   windowDate: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#0f172a",
+    color: COLORS.text,
     marginTop: 2,
   },
   windowDateExact: {
-    color: "#991b1b",
+    color: COLORS.danger,
   },
   novedadForm: {
     gap: 8,
     marginBottom: 8,
     padding: 12,
-    backgroundColor: "#f8fafc",
+    backgroundColor: COLORS.bg,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: COLORS.border,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.55)",
+    backgroundColor: "rgba(0, 0, 0, 0.65)",
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
@@ -1865,33 +1877,21 @@ const s = StyleSheet.create({
   modalCard: {
     width: "100%",
     maxWidth: 460,
-    backgroundColor: "#ffffff",
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     borderRadius: 12,
     padding: 20,
   },
   modalTitle: {
     fontSize: 17,
     fontWeight: "800",
-    color: "#0f172a",
+    color: COLORS.text,
   },
   modalActions: {
     flexDirection: "row",
     justifyContent: "flex-end",
     gap: 8,
     marginTop: 16,
-  },
-  historyItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    backgroundColor: "#f8fafc",
-  },
-  historyItemActive: {
-    borderColor: "#dc2626",
-    backgroundColor: "#fff5f5",
   },
 });
