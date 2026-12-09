@@ -32,6 +32,11 @@ import { db, CINES_COLLECTION } from "../../lib/firebaseConfig";
 import { COLORS, THEME } from "../../lib/theme";
 import { useAuthUser } from "../../lib/useAuthUser";
 import { getCineConfig } from "../../lib/cineConfig";
+import {
+  buildSalasMapsHtml,
+  getSalasMapsHtmlFilename,
+  type SalasMapHtmlMode,
+} from "../../lib/controlSalasHtml";
 
 // Sala capacity metadata as provided by user
 const SALAS_INFO = [
@@ -958,6 +963,57 @@ export default function ControlSalasScreen() {
   };
 
   const [downloadingMapping, setDownloadingMapping] = useState(false);
+
+  // Generar y descargar archivo HTML imprimible con los mapas de todas las salas
+  const handleDownloadMapsHtml = async (mode: SalasMapHtmlMode) => {
+    try {
+      const now = new Date();
+      const salasData = salasInfoList.map((sala) => ({
+        id: sala.id,
+        name: sala.name,
+        capacity: getSalaCapacity(sala.id),
+        layout: getActiveSalaLayout(sala.id),
+        issues: report?.issues?.[String(sala.id)] || {},
+      }));
+
+      const html = buildSalasMapsHtml({
+        cineLabel,
+        mode,
+        salas: salasData,
+        generatedAt: now,
+      });
+
+      const filename = getSalasMapsHtmlFilename(cineLabel, mode, now);
+
+      if (Platform.OS === "web") {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      } else {
+        const baseDir = FileSystem.documentDirectory || FileSystem.cacheDirectory || "";
+        const fileUri = `${baseDir}${filename}`;
+        await FileSystem.writeAsStringAsync(fileUri, html);
+        const canShare = await Sharing.isAvailableAsync();
+        if (canShare) {
+          await Sharing.shareAsync(fileUri, {
+            mimeType: "text/html",
+            dialogTitle: filename,
+          });
+        } else {
+          Alert.alert("HTML generado", `El archivo se guardó en:\n${fileUri}`);
+        }
+      }
+    } catch (err: any) {
+      console.error("Error al generar HTML de mapas de salas:", err);
+      Alert.alert("Error", err?.message || "No se pudo generar el archivo HTML con los mapas.");
+    }
+  };
 
   // Descargar el archivo .md generado con el mapeo de todas las salas de los 11 cines
   const handleDownloadSalasMapping = async () => {
@@ -2169,7 +2225,27 @@ export default function ControlSalasScreen() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => handleDownloadMapsHtml("blank")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white shadow-xs transition-colors cursor-pointer"
+              title="Descargar HTML con todos los mapas de salas en blanco para imprimir y marcar"
+            >
+              <Download size={13} />
+              <span>Mapas HTML (En blanco)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownloadMapsHtml("with-issues")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors cursor-pointer"
+              title="Descargar HTML con todos los mapas de salas marcando en rojo los asientos con falla"
+            >
+              <AlertTriangle size={13} />
+              <span>Mapas HTML (Con fallas)</span>
+            </button>
+
             <button
               type="button"
               onClick={handleDownloadSalasMapping}
@@ -2603,6 +2679,24 @@ export default function ControlSalasScreen() {
             >
               <FileText size={16} />
               Generar Reporte PDF
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownloadMapsHtml("blank")}
+              className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
+            >
+              <Download size={16} />
+              Mapas HTML en Blanco
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleDownloadMapsHtml("with-issues")}
+              className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
+            >
+              <AlertTriangle size={16} />
+              Mapas HTML con Fallas
             </button>
 
             <button
