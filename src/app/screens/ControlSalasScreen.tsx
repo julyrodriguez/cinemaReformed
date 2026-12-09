@@ -34,7 +34,6 @@ import { useAuthUser } from "../../lib/useAuthUser";
 import { getCineConfig } from "../../lib/cineConfig";
 import {
   buildSalasMapsHtml,
-  getSalasMapsHtmlFilename,
   type SalasMapHtmlMode,
 } from "../../lib/controlSalasHtml";
 
@@ -964,8 +963,8 @@ export default function ControlSalasScreen() {
 
   const [downloadingMapping, setDownloadingMapping] = useState(false);
 
-  // Generar y descargar archivo HTML imprimible con los mapas de todas las salas
-  const handleDownloadMapsHtml = async (mode: SalasMapHtmlMode) => {
+  // Generar y abrir ventana de impresión directa (igual que Generar Reporte PDF) con los mapas de todas las salas
+  const handlePrintSalasMaps = async (mode: SalasMapHtmlMode) => {
     try {
       const now = new Date();
       const salasData = salasInfoList.map((sala) => ({
@@ -983,35 +982,44 @@ export default function ControlSalasScreen() {
         generatedAt: now,
       });
 
-      const filename = getSalasMapsHtmlFilename(cineLabel, mode, now);
-
       if (Platform.OS === "web") {
-        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(blobUrl);
+        const printWindow = window.open("", "_blank", "width=1200,height=900");
+        if (!printWindow) {
+          throw new Error("El navegador bloqueó la ventana de impresión. Permití popups e intentá de nuevo.");
+        }
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+
+        const doPrint = () => {
+          setTimeout(() => {
+            printWindow.focus();
+            printWindow.print();
+          }, 500);
+        };
+
+        if (printWindow.document.readyState === "complete") {
+          doPrint();
+        } else {
+          printWindow.onload = doPrint;
+        }
       } else {
-        const baseDir = FileSystem.documentDirectory || FileSystem.cacheDirectory || "";
-        const fileUri = `${baseDir}${filename}`;
-        await FileSystem.writeAsStringAsync(fileUri, html);
+        const { uri } = await Print.printToFileAsync({ html });
         const canShare = await Sharing.isAvailableAsync();
+        const modeLabel = mode === "with-issues" ? "con Fallas" : "en Blanco";
         if (canShare) {
-          await Sharing.shareAsync(fileUri, {
-            mimeType: "text/html",
-            dialogTitle: filename,
+          await Sharing.shareAsync(uri, {
+            mimeType: "application/pdf",
+            dialogTitle: `Mapas de Salas (${modeLabel}) - ${cineLabel}`,
+            UTI: "com.adobe.pdf",
           });
         } else {
-          Alert.alert("HTML generado", `El archivo se guardó en:\n${fileUri}`);
+          Alert.alert("PDF generado", `El archivo se guardó en:\n${uri}`);
         }
       }
     } catch (err: any) {
-      console.error("Error al generar HTML de mapas de salas:", err);
-      Alert.alert("Error", err?.message || "No se pudo generar el archivo HTML con los mapas.");
+      console.error("Error al imprimir mapas de salas:", err);
+      Alert.alert("Error", err?.message || "No se pudo generar la vista de impresión de los mapas.");
     }
   };
 
@@ -2228,22 +2236,22 @@ export default function ControlSalasScreen() {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              onClick={() => handleDownloadMapsHtml("blank")}
+              onClick={() => handlePrintSalasMaps("blank")}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white shadow-xs transition-colors cursor-pointer"
-              title="Descargar HTML con todos los mapas de salas en blanco para imprimir y marcar"
+              title="Imprimir o guardar PDF con todos los mapas de salas en blanco para recorrer y marcar"
             >
-              <Download size={13} />
-              <span>Mapas HTML (En blanco)</span>
+              <FileText size={13} />
+              <span>Mapas (En blanco)</span>
             </button>
 
             <button
               type="button"
-              onClick={() => handleDownloadMapsHtml("with-issues")}
+              onClick={() => handlePrintSalasMaps("with-issues")}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-colors cursor-pointer"
-              title="Descargar HTML con todos los mapas de salas marcando en rojo los asientos con falla"
+              title="Imprimir o guardar PDF con todos los mapas de salas marcando en rojo los asientos con falla"
             >
               <AlertTriangle size={13} />
-              <span>Mapas HTML (Con fallas)</span>
+              <span>Mapas (Con fallas)</span>
             </button>
 
             <button
@@ -2683,20 +2691,20 @@ export default function ControlSalasScreen() {
 
             <button
               type="button"
-              onClick={() => handleDownloadMapsHtml("blank")}
+              onClick={() => handlePrintSalasMaps("blank")}
               className="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
             >
-              <Download size={16} />
-              Mapas HTML en Blanco
+              <FileText size={16} />
+              Imprimir Mapas en Blanco
             </button>
 
             <button
               type="button"
-              onClick={() => handleDownloadMapsHtml("with-issues")}
+              onClick={() => handlePrintSalasMaps("with-issues")}
               className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer"
             >
               <AlertTriangle size={16} />
-              Mapas HTML con Fallas
+              Imprimir Mapas con Fallas
             </button>
 
             <button

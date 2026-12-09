@@ -174,66 +174,18 @@ export const buildSalasMapsHtml = ({
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 0;
       font-family: Arial, Helvetica, sans-serif;
       color: #0f172a;
-      background-color: #f1f5f9;
+      background-color: #ffffff;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    .toolbar {
-      max-width: 196mm;
-      margin: 0 auto 10px auto;
-      padding: 8px 12px;
-      background: #0f172a;
-      color: #ffffff;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 12px;
-    }
-
-    .toolbar-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .toolbar-info strong {
-      font-size: 13px;
-    }
-
-    .toolbar-info span {
-      color: #cbd5e1;
-      font-size: 11px;
-    }
-
-    .print-btn {
-      background: #dc2626;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .print-btn:hover {
-      background: #b91c1c;
-    }
-
     .sheet {
-      max-width: 196mm;
+      width: 100%;
       margin: 0 auto;
       background: #ffffff;
-      padding: 4mm;
-      border-radius: 6px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
     }
 
     .doc-header {
@@ -501,33 +453,14 @@ export const buildSalasMapsHtml = ({
     }
 
     @media print {
-      body {
-        background: #ffffff;
-        padding: 0;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      .sheet {
-        max-width: none;
-        padding: 0;
-        border-radius: 0;
-        box-shadow: none;
+      .sala-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
 </head>
 <body>
-  <div class="toolbar no-print">
-    <div class="toolbar-info">
-      <strong>Mapas de Salas (${titleSuffix}) — ${safeCineLabel}</strong>
-      <span>Podés imprimir directamente esta hoja para recorrer el cine y marcar butacas a mano.</span>
-    </div>
-    <button type="button" class="print-btn" onclick="window.print()">Imprimir / Guardar PDF</button>
-  </div>
-
   <main class="sheet">
     <header class="doc-header">
       <div>
