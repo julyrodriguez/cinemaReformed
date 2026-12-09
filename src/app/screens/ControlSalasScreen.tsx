@@ -308,6 +308,9 @@ const convertLayoutToFirestoreSchema = (salaId: number): FirestoreSalaLayout => 
   };
 };
 
+// Flag para ocultar/reactivar rápidamente los botones de "Descargar Mapeo (.md)" sin borrar su lógica
+const SHOW_DOWNLOAD_MAPPING_MD_BUTTON = false;
+
 export default function ControlSalasScreen() {
   const { cineId, user, displayName } = useAuthUser();
   const userEmail = user?.email || "usuario.anonimo";
@@ -2254,19 +2257,21 @@ export default function ControlSalasScreen() {
               <span>Mapas (Con fallas)</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleDownloadSalasMapping}
-              disabled={downloadingMapping}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50"
-            >
-              {downloadingMapping ? (
-                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <Download size={13} />
-              )}
-              <span>{downloadingMapping ? "Descargando..." : "Descargar Mapeo (.md)"}</span>
-            </button>
+            {SHOW_DOWNLOAD_MAPPING_MD_BUTTON && (
+              <button
+                type="button"
+                onClick={handleDownloadSalasMapping}
+                disabled={downloadingMapping}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {downloadingMapping ? (
+                  <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Download size={13} />
+                )}
+                <span>{downloadingMapping ? "Descargando..." : "Descargar Mapeo (.md)"}</span>
+              </button>
+            )}
 
             {isLayoutEditorMode && (
               <button
@@ -2707,19 +2712,21 @@ export default function ControlSalasScreen() {
               Imprimir Mapas con Fallas
             </button>
 
-            <button
-              type="button"
-              onClick={handleDownloadSalasMapping}
-              disabled={downloadingMapping}
-              className="py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {downloadingMapping ? (
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <Download size={16} />
-              )}
-              {downloadingMapping ? "Descargando..." : "Descargar Mapeo (.md)"}
-            </button>
+            {SHOW_DOWNLOAD_MAPPING_MD_BUTTON && (
+              <button
+                type="button"
+                onClick={handleDownloadSalasMapping}
+                disabled={downloadingMapping}
+                className="py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs tracking-wider uppercase transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {downloadingMapping ? (
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Download size={16} />
+                )}
+                {downloadingMapping ? "Descargando..." : "Descargar Mapeo (.md)"}
+              </button>
+            )}
 
             <button
               type="button"
