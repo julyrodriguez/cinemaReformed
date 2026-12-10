@@ -51,7 +51,19 @@ export const buildSalasMapsHtml = ({
   const safeCineLabel = escapeHtml(cineLabel);
   const titleSuffix = showIssues ? "con Fallas Marcadas" : "en Blanco";
 
-  const salaCardsHtml = salas
+  const legendHtml = `
+    <div class="legend">
+      <span class="legend-item"><span class="legend-box legend-normal">1</span> Normal</span>
+      <span class="legend-item"><span class="legend-box legend-dbox">1</span> <strong>D-BOX</strong></span>
+      ${
+        showIssues
+          ? `<span class="legend-item"><span class="legend-box legend-fault">1</span> Con falla</span>`
+          : ""
+      }
+    </div>
+  `;
+
+  const salaPagesHtml = salas
     .map((sala) => {
       const { layout, issues } = sala;
       const roomIssues = issues || {};
@@ -62,14 +74,26 @@ export const buildSalasMapsHtml = ({
         .filter((a) => Number.isFinite(a) && a > 0 && a < maxCol)
         .sort((a, b) => a - b);
 
-      // Compute seat size in mm so even wide rooms fit cleanly inside a half-A4 column (~90mm inner width)
-      const innerWidthMm = 90.0;
-      const rowLabelsMm = 6.0;
-      const aislesMm = validAisles.length * 2.0;
-      const gapsMm = Math.max(0, maxCol - 1) * 0.35;
-      const availableForSeatsMm = Math.max(20, innerWidthMm - rowLabelsMm - aislesMm - gapsMm);
-      const seatSizeMm = Number(Math.min(3.55, Math.max(2.2, availableForSeatsMm / maxCol)).toFixed(2));
-      const fontSizePt = seatSizeMm >= 3.1 ? 6.0 : seatSizeMm >= 2.6 ? 5.2 : 4.6;
+      const numRows = Math.max(1, layout.rows.length);
+      const numRowAisles = (layout.rowAisles || []).filter((r) => layout.rows.includes(r)).length;
+
+      // Compute optimal seat size in mm for full A4 landscape page (297mm x 210mm, 8mm margins => 281mm x 194mm)
+      const usableWidthMm = 266.0;
+      const rowLabelsMm = 14.0; // 7mm left + 7mm right
+      const aislesMm = validAisles.length * 5.0;
+      const colGapsMm = Math.max(0, maxCol - 1) * 1.0;
+      const maxSeatWidthMm = Math.max(3.0, (usableWidthMm - rowLabelsMm - aislesMm - colGapsMm) / maxCol);
+
+      const usableHeightMm = 132.0; // Leaves room for header, PANTALLA, and 3 comment lines
+      const rowAislesMm = numRowAisles * 4.5;
+      const rowGapsMm = Math.max(0, numRows - 1) * 1.0;
+      const maxSeatHeightMm = Math.max(3.0, (usableHeightMm - rowAislesMm - rowGapsMm) / numRows);
+
+      const seatSizeMm = Number(
+        Math.min(9.5, Math.max(3.8, Math.min(maxSeatWidthMm, maxSeatHeightMm))).toFixed(2)
+      );
+      const fontSizePt =
+        seatSizeMm >= 8.2 ? 9.5 : seatSizeMm >= 6.8 ? 8.5 : seatSizeMm >= 5.5 ? 7.5 : 6.5;
 
       const rowsHtml = layout.rows
         .map((rowName) => {
@@ -127,30 +151,39 @@ export const buildSalasMapsHtml = ({
           : "";
 
       return `
-        <section class="sala-card" style="--seat-size: ${seatSizeMm}mm; --seat-font: ${fontSizePt}pt;">
-          <div class="sala-header">
-            <div class="sala-title-group">
-              <h2>${escapeHtml(sala.name)}</h2>
-              <span class="sala-cap">${sala.capacity} butacas</span>
+        <section class="sala-page" style="--seat-size: ${seatSizeMm}mm; --seat-font: ${fontSizePt}pt;">
+          <header class="page-header">
+            <div class="header-left">
+              <div class="title-row">
+                <h1>${escapeHtml(sala.name)}</h1>
+                <span class="sala-cap">${sala.capacity} butacas</span>
+                ${badgeHtml}
+              </div>
+              <div class="doc-subtitle">${safeCineLabel} · Control de Salas (${titleSuffix.toLowerCase()})</div>
             </div>
-            ${badgeHtml}
+            <div class="header-right">
+              <div class="doc-date"><strong>Fecha:</strong> ${formattedDate}</div>
+              ${legendHtml}
+            </div>
+          </header>
+
+          <div class="map-body">
+            <div class="screen-wrap">
+              <div class="screen-arc"></div>
+              <div class="screen-label">PANTALLA</div>
+            </div>
+
+            <div class="seat-grid">
+              ${rowsHtml}
+            </div>
           </div>
 
-          <div class="screen-wrap">
-            <div class="screen-arc"></div>
-            <div class="screen-label">PANTALLA</div>
-          </div>
-
-          <div class="seat-grid">
-            ${rowsHtml}
-          </div>
-
-          <div class="comments-box">
+          <footer class="comments-box">
             <div class="comments-title">Comentarios:</div>
             <div class="comment-line"></div>
             <div class="comment-line"></div>
             <div class="comment-line"></div>
-          </div>
+          </footer>
         </section>
       `;
     })
@@ -164,8 +197,8 @@ export const buildSalasMapsHtml = ({
   <title>Mapas de Salas (${titleSuffix}) - ${safeCineLabel}</title>
   <style>
     @page {
-      size: A4 portrait;
-      margin: 7mm;
+      size: A4 landscape;
+      margin: 8mm;
     }
 
     * {
@@ -182,50 +215,91 @@ export const buildSalasMapsHtml = ({
       print-color-adjust: exact;
     }
 
-    .sheet {
+    .sala-page {
       width: 100%;
-      margin: 0 auto;
+      height: 192mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4mm 5mm;
       background: #ffffff;
+      page-break-after: always;
+      break-after: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      overflow: hidden;
     }
 
-    .doc-header {
+    .sala-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .page-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 8px;
+      gap: 10px;
       border-bottom: 1.5px solid #890404;
-      padding-bottom: 4px;
-      margin-bottom: 5mm;
+      padding-bottom: 2.5mm;
+      flex-shrink: 0;
     }
 
-    .doc-header h1 {
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1mm;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-header h1 {
       margin: 0;
-      font-size: 13pt;
+      font-size: 16pt;
+      font-weight: 800;
       color: #890404;
       text-transform: uppercase;
       letter-spacing: 0.3px;
+      line-height: 1;
+    }
+
+    .sala-cap {
+      font-size: 9.5pt;
+      color: #475569;
+      font-weight: 700;
     }
 
     .doc-subtitle {
-      margin: 1px 0 0 0;
-      font-size: 8pt;
-      color: #475569;
+      font-size: 8.5pt;
+      color: #64748b;
+      font-weight: 600;
     }
 
-    .doc-meta {
+    .header-right {
       text-align: right;
-      font-size: 7.5pt;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.5mm;
+    }
+
+    .doc-date {
+      font-size: 8.5pt;
       color: #334155;
-      line-height: 1.35;
     }
 
     .legend {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 10px;
-      margin-top: 3px;
-      font-size: 7.5pt;
+      gap: 12px;
+      font-size: 8.5pt;
       color: #334155;
     }
 
@@ -239,22 +313,22 @@ export const buildSalasMapsHtml = ({
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 2px;
-      font-size: 7px;
+      font-size: 8px;
     }
 
     .legend-normal {
       background: #ffffff;
-      border: 0.8px solid #64748b;
+      border: 1px solid #64748b;
       color: #1e293b;
       font-weight: 500;
     }
 
     .legend-dbox {
       background: #e2e8f0;
-      border: 1.8px solid #000000;
+      border: 2.2px solid #000000;
       color: #000000;
       font-weight: 900;
     }
@@ -266,55 +340,11 @@ export const buildSalasMapsHtml = ({
       font-weight: 800;
     }
 
-    .salas-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4.5mm;
-      align-items: start;
-    }
-
-    .sala-card {
-      border: 1px solid #94a3b8;
-      border-radius: 5px;
-      padding: 2.5mm 2.2mm 2.5mm 2.2mm;
-      background: #ffffff;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .sala-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #cbd5e1;
-      padding-bottom: 1.5mm;
-      margin-bottom: 2mm;
-    }
-
-    .sala-title-group {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
-    .sala-header h2 {
-      margin: 0;
-      font-size: 10pt;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .sala-cap {
-      font-size: 7pt;
-      color: #64748b;
-      font-weight: 600;
-    }
-
     .sala-badge {
-      font-size: 7pt;
+      font-size: 8.5pt;
       font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 3px;
+      padding: 2px 7px;
+      border-radius: 4px;
       white-space: nowrap;
     }
 
@@ -324,26 +354,38 @@ export const buildSalasMapsHtml = ({
       border: 1px solid #fca5a5;
     }
 
+    .map-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 2mm 0;
+    }
+
     .screen-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-bottom: 2mm;
+      width: 100%;
+      margin-bottom: 3mm;
+      flex-shrink: 0;
     }
 
     .screen-arc {
-      width: 66%;
-      height: 1.6mm;
-      border-bottom: 1.5px solid #64748b;
+      width: 58%;
+      height: 2.5mm;
+      border-bottom: 2px solid #64748b;
       border-bottom-left-radius: 50%;
       border-bottom-right-radius: 50%;
-      margin-bottom: 1px;
+      margin-bottom: 1mm;
     }
 
     .screen-label {
-      font-size: 5.5pt;
+      font-size: 7.5pt;
       font-weight: 800;
-      letter-spacing: 1.4px;
+      letter-spacing: 2.5px;
       color: #64748b;
     }
 
@@ -351,22 +393,22 @@ export const buildSalasMapsHtml = ({
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.45mm;
+      gap: 1mm;
     }
 
     .seat-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6mm;
+      gap: 1.5mm;
     }
 
     .row-label {
-      width: 2.6mm;
+      width: 5.5mm;
       text-align: center;
-      font-size: 5.8pt;
+      font-size: 8.5pt;
       font-weight: 800;
-      color: #475569;
+      color: #334155;
       flex-shrink: 0;
     }
 
@@ -379,17 +421,17 @@ export const buildSalasMapsHtml = ({
     .seat-section {
       display: inline-flex;
       align-items: center;
-      gap: 0.35mm;
+      gap: 1mm;
     }
 
     .aisle-space {
       display: inline-block;
-      width: 2mm;
+      width: 5mm;
       flex-shrink: 0;
     }
 
     .row-aisle {
-      height: 2mm;
+      height: 4.5mm;
     }
 
     .seat,
@@ -404,16 +446,16 @@ export const buildSalasMapsHtml = ({
     }
 
     .seat {
-      border-radius: 1.5px;
-      border: 0.7px solid #64748b;
+      border-radius: 2.5px;
+      border: 1px solid #64748b;
       background-color: #ffffff;
       color: #1e293b;
       font-size: var(--seat-font);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .seat-dbox {
-      border: 1.7px solid #000000;
+      border: 2.2px solid #000000;
       background-color: #e2e8f0;
       color: #000000;
       font-weight: 900;
@@ -428,63 +470,47 @@ export const buildSalasMapsHtml = ({
 
     .seat-dbox.seat-fault {
       background-color: #dc2626;
-      border: 1.7px solid #000000;
+      border: 2.2px solid #000000;
       color: #ffffff;
       font-weight: 900;
     }
 
     .comments-box {
-      margin-top: 2.8mm;
-      padding-top: 1.5mm;
-      border-top: 0.7px dashed #cbd5e1;
+      flex-shrink: 0;
+      padding-top: 2mm;
+      border-top: 1px dashed #cbd5e1;
     }
 
     .comments-title {
-      font-size: 6.8pt;
+      font-size: 8.5pt;
       font-weight: 700;
-      color: #475569;
-      margin-bottom: 0.5mm;
+      color: #334155;
+      margin-bottom: 1mm;
     }
 
     .comment-line {
-      height: 4.6mm;
-      border-bottom: 0.75px solid #94a3b8;
+      height: 7mm;
+      border-bottom: 1px solid #94a3b8;
       width: 100%;
     }
 
     @media print {
-      .sala-card {
-        break-inside: avoid;
+      .sala-page {
+        page-break-after: always;
+        break-after: page;
         page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .sala-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
     }
   </style>
 </head>
 <body>
-  <main class="sheet">
-    <header class="doc-header">
-      <div>
-        <h1>Mapas de Salas — ${safeCineLabel}</h1>
-        <p class="doc-subtitle">Control de Salas · Planilla de recorrido (${titleSuffix.toLowerCase()})</p>
-      </div>
-      <div class="doc-meta">
-        <div><strong>Fecha:</strong> ${formattedDate} &nbsp;|&nbsp; <strong>Salas:</strong> ${salas.length}</div>
-        <div class="legend">
-          <span class="legend-item"><span class="legend-box legend-normal">1</span> Normal</span>
-          <span class="legend-item"><span class="legend-box legend-dbox">1</span> <strong>D-BOX</strong></span>
-          ${
-            showIssues
-              ? `<span class="legend-item"><span class="legend-box legend-fault">1</span> Con falla</span>`
-              : ""
-          }
-        </div>
-      </div>
-    </header>
-
-    <div class="salas-grid">
-      ${salaCardsHtml}
-    </div>
-  </main>
+  ${salaPagesHtml}
 </body>
 </html>`;
 };
