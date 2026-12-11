@@ -932,17 +932,17 @@ export default function AdminCinesScreen() {
                       key={item.id}
                       className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/50"
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <Globe className="h-3.5 w-3.5 text-slate-400" />
-                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100">
+                      <div className="min-w-0 flex-1 pr-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <span className="font-mono text-xs font-bold text-slate-900 dark:text-zinc-100 break-all select-all">
                             {item.ip}
                           </span>
-                          <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          <span className="shrink-0 rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
                             {item.type === "mobile" ? "Móvil" : "Fija"}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-500">{item.label}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">{item.label}</p>
                       </div>
                       <button
                         type="button"

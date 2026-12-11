@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { GlobeLock, KeyRound, LogOut, Monitor, ShieldCheck } from "lucide-react";
+import { Globe, GlobeLock, KeyRound, LogOut, Monitor, ShieldCheck } from "lucide-react";
 
 export function IpAccessGate({
   visible,
@@ -40,7 +40,7 @@ export function IpAccessGate({
           <h2 className="text-base font-bold text-slate-900 dark:text-zinc-100">
             Autorización de IP Requerida
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400 break-words">
             Esta dirección IP aún no se encuentra vinculada al complejo{" "}
             <span className="font-semibold text-slate-800 dark:text-zinc-200">
               {safeCineLabel}
@@ -50,13 +50,14 @@ export function IpAccessGate({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-              IP Detectada
-            </span>
-            <span className="font-mono text-sm font-bold text-slate-900 dark:text-zinc-100">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+              <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-zinc-500" />
+              <span>IP Detectada</span>
+            </div>
+            <p className="mt-1.5 font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 break-all select-all">
               {ip || "—"}
-            </span>
+            </p>
           </div>
 
           <div>

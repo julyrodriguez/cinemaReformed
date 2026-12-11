@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Redirect } from "expo-router";
 import { onAuthStateChanged, signInWithEmailAndPassword } from "firebase/auth";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -34,8 +34,6 @@ export default function Login() {
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
-
-  const cineIdPreview = useMemo(() => extractCleanCineId(username), [username]);
 
   useEffect(() => {
     const saved = getSavedTheme();
@@ -98,7 +96,7 @@ export default function Login() {
           break;
         case "auth/wrong-password":
         case "auth/invalid-credential":
-          msg = `Usuario (${email}) o contraseña incorrectos.`;
+          msg = "Usuario o contraseña incorrectos.";
           break;
         case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
         case "auth/invalid-api-key":
@@ -203,19 +201,12 @@ export default function Login() {
             <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-stripe-md sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label
-                      htmlFor="login-user"
-                      className="text-xs font-semibold text-slate-700 dark:text-zinc-300"
-                    >
-                      Complejo / Usuario
-                    </label>
-                    {cineIdPreview && (
-                      <span className="font-mono text-[10.5px] font-medium text-slate-400 dark:text-zinc-500">
-                        {cineIdPreview}@{APP_AUTH_DOMAIN}
-                      </span>
-                    )}
-                  </div>
+                  <label
+                    htmlFor="login-user"
+                    className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-zinc-300"
+                  >
+                    Complejo / Usuario
+                  </label>
                   <div className="relative flex items-center">
                     <Building2 className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400 dark:text-zinc-500" />
                     <input
