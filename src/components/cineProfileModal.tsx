@@ -345,17 +345,17 @@ export default function CineProfileModal({
                 <div className="flex items-center gap-2 text-xs font-bold">
                   <span>
                     {isServerOnline
-                      ? "Servidor Docker en línea"
+                      ? "Servidor en línea"
                       : isCheckingServer
                       ? "Comprobando conexión..."
                       : "Servidor desconectado (Modo Lectura)"}
                   </span>
                 </div>
-                <p className="truncate text-[11px] opacity-80">
-                  {isServerOnline
-                    ? "Sincronización activa con MongoDB y respaldo en Firestore."
-                    : "Consultando datos desde respaldo en Firebase. Escrituras deshabilitadas."}
-                </p>
+                {!isServerOnline && !isCheckingServer && (
+                  <p className="truncate text-[11px] opacity-80">
+                    Consultando datos desde respaldo. Escrituras deshabilitadas.
+                  </p>
+                )}
               </div>
             </div>
             <button
