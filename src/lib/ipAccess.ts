@@ -197,10 +197,11 @@ export async function authorizeCurrentIp(params: {
 export async function changeCinemaPassword(params: {
   pin: string;
   newPassword: string;
+  cineId?: string;
 }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   try {
     const fn = httpsCallable<
-      { pin: string; newPassword: string },
+      { pin: string; newPassword: string; cineId?: string },
       ChangePasswordResponse | { result: ChangePasswordResponse }
     >(functions, "changeCinemaPassword");
 
@@ -223,7 +224,7 @@ export async function changeCinemaPassword(params: {
     }
 
     const res = await withTimeout(
-      fn({ pin, newPassword }),
+      fn({ pin, newPassword, cineId: params.cineId }),
       IP_CHECK_TIMEOUT_MS,
       "Timeout al cambiar la contraseña."
     );
@@ -272,10 +273,11 @@ export async function changeCinemaPassword(params: {
 export async function updateProyeccionPin(params: {
   pin: string;
   proyeccionPin: string;
+  cineId?: string;
 }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
   try {
     const fn = httpsCallable<
-      { pin: string; proyeccionPin: string },
+      { pin: string; proyeccionPin: string; cineId?: string },
       any
     >(functions, "updateProyeccionPin");
 
@@ -287,7 +289,7 @@ export async function updateProyeccionPin(params: {
     }
 
     const res = await withTimeout(
-      fn({ pin, proyeccionPin }),
+      fn({ pin, proyeccionPin, cineId: params.cineId }),
       IP_CHECK_TIMEOUT_MS,
       "Timeout al actualizar el PIN de proyección."
     );
@@ -331,4 +333,59 @@ export async function updateProyeccionPin(params: {
       message: e?.message || "No se pudo actualizar el PIN de proyección.",
     };
   }
+}
+
+export async function checkProyeccionPinStatus(
+  cineId?: string
+): Promise<{ hasPin: boolean } | null> {
+  if (isFallbackMode() || getServerStatus() === "offline") {
+    return null;
+  }
+
+  try {
+    const fn = httpsCallable<{ cineId?: string }, { hasPin: boolean }>(
+      functions,
+      "checkProyeccionPinStatus"
+    );
+
+    const res = await withTimeout(
+      fn({ cineId }),
+      IP_CHECK_TIMEOUT_MS,
+      "Timeout al consultar estado del PIN de proyección."
+    );
+
+    const raw = res.data as any;
+    const data = raw?.result ?? raw;
+    return { hasPin: Boolean(data?.hasPin) };
+  } catch (e) {
+    console.warn("checkProyeccionPinStatus error:", e);
+    return null;
+  }
+}
+
+export async function verifyProyeccionPin(params: {
+  proyeccionPin: string;
+  cineId?: string;
+}): Promise<{ ok: boolean; hasPin: boolean; message?: string }> {
+  const fn = httpsCallable<
+    { proyeccionPin: string; cineId?: string },
+    { ok: boolean; hasPin: boolean; message?: string }
+  >(functions, "verifyProyeccionPin");
+
+  const res = await withTimeout(
+    fn({
+      proyeccionPin: String(params.proyeccionPin ?? "").trim(),
+      cineId: params.cineId,
+    }),
+    IP_CHECK_TIMEOUT_MS,
+    "Timeout al verificar el PIN de proyección."
+  );
+
+  const raw = res.data as any;
+  const data = raw?.result ?? raw;
+  return {
+    ok: Boolean(data?.ok),
+    hasPin: data?.hasPin !== false,
+    message: data?.message,
+  };
 }

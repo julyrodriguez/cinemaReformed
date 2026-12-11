@@ -23,6 +23,7 @@ type Props = {
   cineId: string;
   fallbackTitle?: string;
   onClose: () => void;
+  onProyeccionPinUpdated?: () => void;
 };
 
 type SettingsTab = "general" | "security" | "pin";
@@ -32,6 +33,7 @@ export default function CineProfileModal({
   cineId,
   fallbackTitle = "Cine",
   onClose,
+  onProyeccionPinUpdated,
 }: Props) {
   const {
     isOnline: isServerOnline,
@@ -180,6 +182,7 @@ export default function CineProfileModal({
       const res = await changeCinemaPassword({
         pin: cleanPin,
         newPassword: pass,
+        cineId,
       });
 
       if (!res.ok) {
@@ -226,6 +229,7 @@ export default function CineProfileModal({
       const res = await updateProyeccionPin({
         pin: cleanMasterPin,
         proyeccionPin: cleanProjPin,
+        cineId,
       });
 
       if (!res.ok) {
@@ -237,6 +241,7 @@ export default function CineProfileModal({
       setNewProyeccionPin("");
       setRepeatProyeccionPin("");
       setMasterPin("");
+      onProyeccionPinUpdated?.();
     } catch (e) {
       console.error(e);
       setProyeccionPinError("No se pudo actualizar el PIN de proyección.");

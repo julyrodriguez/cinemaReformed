@@ -31,7 +31,12 @@ import {
   isFallbackMode,
   checkServerHealth,
 } from "@/lib/dbService";
-import { authorizeCurrentIp, checkIpAccess } from "../lib/ipAccess";
+import {
+  authorizeCurrentIp,
+  checkIpAccess,
+  checkProyeccionPinStatus,
+  verifyProyeccionPin,
+} from "../lib/ipAccess";
 import { applyTheme, getSavedTheme, saveTheme } from "../lib/theme";
 import { useAppLayout } from "../lib/useAppLayout";
 import { useAuthUser } from "../lib/useAuthUser";
@@ -184,10 +189,12 @@ export default function Home() {
   const [themeMode, setThemeMode] = useState<"light" | "dark">("light");
 
   const [proyeccionPin, setProyeccionPin] = useState<string | null>(null);
+  const [hasProyeccionPin, setHasProyeccionPin] = useState<boolean | null>(null);
   const [isProjectionUnlocked, setIsProjectionUnlocked] = useState(false);
   const [showUnlockModal, setShowUnlockModal] = useState(false);
   const [unlockPin, setUnlockPin] = useState("");
   const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [unlockingPin, setUnlockingPin] = useState(false);
 
   const toggleSidebarPin = () => {
     setIsSidebarPinned((prev) => {
@@ -201,13 +208,44 @@ export default function Home() {
     });
   };
 
-  const handleConfirmUnlock = (e?: React.FormEvent) => {
+  const handleConfirmUnlock = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (unlockPin.trim() === proyeccionPin) {
-      setIsProjectionUnlocked(true);
-      setShowUnlockModal(false);
-    } else {
-      setUnlockError("PIN de proyección incorrecto.");
+    const candidate = unlockPin.trim();
+    if (!candidate) {
+      setUnlockError("Ingresá el PIN de proyección.");
+      return;
+    }
+
+    setUnlockingPin(true);
+    setUnlockError(null);
+    try {
+      const res = await verifyProyeccionPin({
+        proyeccionPin: candidate,
+        cineId: cineId || undefined,
+      });
+
+      if (res.ok) {
+        setHasProyeccionPin(true);
+        setIsProjectionUnlocked(true);
+        setShowUnlockModal(false);
+      } else {
+        if (res.hasPin === false) {
+          setHasProyeccionPin(false);
+        }
+        setUnlockError(res.message || "PIN de proyección incorrecto.");
+      }
+    } catch (err) {
+      console.warn("Error verificando PIN en servidor, usando respaldo local:", err);
+      if (proyeccionPin && candidate === proyeccionPin) {
+        setIsProjectionUnlocked(true);
+        setShowUnlockModal(false);
+      } else if (!proyeccionPin) {
+        setUnlockError("No se pudo verificar el PIN con el servidor.");
+      } else {
+        setUnlockError("PIN de proyección incorrecto.");
+      }
+    } finally {
+      setUnlockingPin(false);
     }
   };
 
@@ -356,9 +394,17 @@ export default function Home() {
   useEffect(() => {
     if (!cineId) {
       setProyeccionPin(null);
+      setHasProyeccionPin(null);
       setIsProjectionUnlocked(false);
       return;
     }
+
+    let cancelled = false;
+    checkProyeccionPinStatus(cineId).then((status) => {
+      if (!cancelled && status) {
+        setHasProyeccionPin(status.hasPin);
+      }
+    });
 
     const configRef = doc(db, CINES_COLLECTION, cineId, "info", "config");
     const unsubscribe = onSnapshot(
@@ -368,6 +414,9 @@ export default function Home() {
           const data = snapshot.data();
           const pin = data?.proyeccionPin ? String(data.proyeccionPin).trim() : null;
           setProyeccionPin(pin);
+          if (pin) {
+            setHasProyeccionPin((prev) => (prev === null ? true : prev));
+          }
         } else {
           setProyeccionPin(null);
         }
@@ -377,7 +426,10 @@ export default function Home() {
       }
     );
 
-    return () => unsubscribe();
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [cineId]);
 
   const activeSubSectionLabel = useMemo(() => {
@@ -444,8 +496,16 @@ export default function Home() {
                 }
               : isProjectionUnlocked
               ? () => setIsProjectionUnlocked(false)
-              : () => {
-                  if (!proyeccionPin) {
+              : async () => {
+                  let pinConfigured = hasProyeccionPin ?? Boolean(proyeccionPin);
+                  if (!pinConfigured && cineId) {
+                    const status = await checkProyeccionPinStatus(cineId);
+                    if (status) {
+                      setHasProyeccionPin(status.hasPin);
+                      pinConfigured = status.hasPin;
+                    }
+                  }
+                  if (!pinConfigured) {
                     window.alert(
                       "Por favor, configurá el 'PIN de Proyección' en Configuración (abajo a la izquierda) para habilitar la edición."
                     );
@@ -1112,6 +1172,7 @@ export default function Home() {
         cineId={cineId}
         fallbackTitle={cineLabel}
         onClose={() => setProfileVisible(false)}
+        onProyeccionPinUpdated={() => setHasProyeccionPin(true)}
       />
 
       {/* Unlock Projection PIN Modal */}
@@ -1176,9 +1237,10 @@ export default function Home() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700"
+                  disabled={unlockingPin}
+                  className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 disabled:opacity-60"
                 >
-                  Habilitar edición
+                  {unlockingPin ? "Verificando..." : "Habilitar edición"}
                 </button>
               </div>
             </form>

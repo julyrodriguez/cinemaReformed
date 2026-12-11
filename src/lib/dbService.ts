@@ -827,12 +827,32 @@ export function httpsCallable<RequestData = any, ResponseData = any>(
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || `Error HTTP: ${res.status}`);
+        const apiError: any = new Error(errData.error || `Error HTTP: ${res.status}`);
+        if (res.status >= 400 && res.status < 500) {
+          apiError.isApiError = true;
+          apiError.status = res.status;
+          apiError.code =
+            errData.code ||
+            (res.status === 403
+              ? "permission-denied"
+              : res.status === 401
+              ? "unauthenticated"
+              : res.status === 400
+              ? "invalid-argument"
+              : res.status === 429
+              ? "resource-exhausted"
+              : "failed-precondition");
+        }
+        throw apiError;
       }
 
       const result = await res.json();
       return { data: (result && result.data !== undefined ? result.data : result) as ResponseData };
     } catch (err: any) {
+      // Si el servidor Docker respondió con un error de validación/permisos (4xx), propagarlo directo sin caer en Firebase
+      if (err?.isApiError) {
+        throw err;
+      }
       console.warn(`[DB Service] Falló la llamada a la función ${functionName} en la API:`, err.message);
       console.warn(`[DB Service] Intentando fallback directo a Firebase Cloud Functions para ${functionName}...`);
       const realCallable = firestoreHttpsCallable<RequestData, ResponseData>(functionsInstance, functionName);
