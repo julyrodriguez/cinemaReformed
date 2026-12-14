@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { applyTheme, getSavedTheme, saveTheme } from "@/lib/theme";
+import { ChristmasTreeBadge, HeaderChristmasLights } from "@/components/ChristmasLights";
 
 export type NewsItem = {
   id: string;
@@ -215,9 +216,10 @@ export default function NavHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 pt-2 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
+        <HeaderChristmasLights />
         {/* Left: Mobile Menu + Breadcrumbs (Ruta de donde estamos parados) */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="relative z-10 flex min-w-0 items-center gap-3">
           {onPressMenu && (
             <button
               type="button"
@@ -230,6 +232,7 @@ export default function NavHeader({
           )}
 
           <div className="flex min-w-0 items-center gap-2">
+            <ChristmasTreeBadge />
             <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title || "Cinemark"}
             </span>
@@ -255,7 +258,7 @@ export default function NavHeader({
         </div>
 
         {/* Right Actions: Dark Mode Toggle */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="relative z-10 flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleToggleTheme}
