@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { applyTheme, getSavedTheme, saveTheme } from "@/lib/theme";
-import { HeaderChristmasDecor, ChristmasTreeIcon } from "@/components/ChristmasLights";
+import { HeaderChristmasDecor } from "@/components/ChristmasLights";
 
 export type NewsItem = {
   id: string;
@@ -217,7 +217,7 @@ export default function NavHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 pb-2 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
         <HeaderChristmasDecor />
         {/* Left: Mobile Menu + Breadcrumbs (Ruta de donde estamos parados) */}
         <div className="relative z-10 flex min-w-0 items-center gap-3">
@@ -234,10 +234,10 @@ export default function NavHeader({
 
           <div className="flex min-w-0 items-center gap-2">
             <span
-              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-200/80 dark:bg-emerald-950/50 dark:ring-emerald-800/50"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-400 dark:ring-rose-800/50"
               aria-hidden="true"
             >
-              <ChristmasTreeIcon className="h-4 w-4" />
+              <Snowflake className="h-3 w-3" />
             </span>
             <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title || "Cinemark"}
@@ -263,16 +263,8 @@ export default function NavHeader({
           </div>
         </div>
 
-        {/* Right Actions: Seasonal Badge + Dark Mode Toggle */}
+        {/* Right Actions: Dark Mode Toggle */}
         <div className="relative z-10 flex shrink-0 items-center gap-2">
-          <div
-            aria-hidden="true"
-            className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50/70 px-2.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/35 dark:text-emerald-300 select-none"
-          >
-            <Snowflake className="h-3 w-3 text-sky-500 dark:text-sky-300" />
-            <span>Felices Fiestas</span>
-          </div>
-
           <button
             type="button"
             onClick={handleToggleTheme}

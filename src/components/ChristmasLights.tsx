@@ -25,13 +25,68 @@ const SNOWFLAKES: Flake[] = [
   { left: "93%", size: 3, duration: "7.5s", delay: "-1.5s", opacity: 0.48, kind: "dot" },
 ];
 
+type LightShape = "tree" | "star" | "bauble" | "gift";
+
+const SHAPE_SEQUENCE: LightShape[] = ["tree", "star", "bauble", "gift"];
+const FALLBACK_COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#38bdf8"];
+
+function ShapedLightSvg({ shape }: { shape: LightShape }) {
+  if (shape === "tree") {
+    return (
+      <svg viewBox="0 0 14 14" fill="none" className="h-[10px] w-[10px]">
+        <path
+          d="M7 1.2L10.3 5.5H8.5L11.2 9H8.9L11.8 12.2H2.2L5.1 9H2.8L5.5 5.5H3.7L7 1.2Z"
+          fill="currentColor"
+        />
+        <rect x="6.1" y="12" width="1.8" height="1.5" rx="0.4" fill="currentColor" opacity="0.8" />
+      </svg>
+    );
+  }
+
+  if (shape === "star") {
+    return (
+      <svg viewBox="0 0 14 14" fill="none" className="h-[10px] w-[10px]">
+        <path
+          d="M7 1.2L8.65 4.85L12.6 5.25L9.65 7.9L10.45 11.8L7 9.8L3.55 11.8L4.35 7.9L1.4 5.25L5.35 4.85L7 1.2Z"
+          fill="currentColor"
+        />
+      </svg>
+    );
+  }
+
+  if (shape === "bauble") {
+    return (
+      <svg viewBox="0 0 14 14" fill="none" className="h-[10px] w-[10px]">
+        <rect x="5.5" y="1.4" width="3" height="1.6" rx="0.5" fill="currentColor" opacity="0.75" />
+        <circle cx="7" cy="8" r="4.5" fill="currentColor" />
+        <circle cx="5.6" cy="6.6" r="1.1" fill="#ffffff" opacity="0.55" />
+      </svg>
+    );
+  }
+
+  // gift
+  return (
+    <svg viewBox="0 0 14 14" fill="none" className="h-[10px] w-[10px]">
+      <rect x="2.2" y="5.2" width="9.6" height="7.4" rx="1.2" fill="currentColor" />
+      <rect x="1.6" y="3.8" width="10.8" height="2" rx="0.6" fill="currentColor" />
+      <path d="M7 3.8V12.6M2.2 8.2H11.8" stroke="#ffffff" strokeWidth="1" opacity="0.55" />
+      <path
+        d="M7 3.8C6 2.1 4.2 1.8 4.4 3.2C4.6 3.8 6 3.8 7 3.8ZM7 3.8C8 2.1 9.8 1.8 9.6 3.2C9.4 3.8 8 3.8 7 3.8Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 /**
  * Minimalist seasonal header decoration:
  * - Subtle crimson / gold / pine top hairline accent
- * - Soft ambient festive gradient wash
- * - Gentle GPU-accelerated drifting snow particles
+ * - Soft ambient festive gradient wash & gentle snowfall
+ * - Bottom row of color-changing Christmas-shaped lights (tree, star, bauble, gift)
  */
 export function HeaderChristmasDecor() {
+  const lightCount = 24;
+
   return (
     <div
       aria-hidden="true"
@@ -86,41 +141,34 @@ export function HeaderChristmasDecor() {
           </svg>
         )
       )}
+
+      {/* Bottom edge row of non-hanging, color-changing Christmas-shaped lights */}
+      <div className="absolute inset-x-0 bottom-[2px] flex items-center justify-between px-3 sm:px-5">
+        {Array.from({ length: lightCount }).map((_, idx) => {
+          const shape = SHAPE_SEQUENCE[idx % SHAPE_SEQUENCE.length];
+          const delay = `${-((idx * 0.75) % 6.4).toFixed(2)}s`;
+          const fallbackColor = FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+
+          return (
+            <span
+              key={idx}
+              className={`xmas-shape-light relative inline-flex items-center justify-center ${
+                idx >= 12 ? "hidden md:inline-flex" : ""
+              }`}
+              style={{
+                color: fallbackColor,
+                animationDelay: delay,
+              }}
+            >
+              {/* Soft glow behind the shaped light */}
+              <span className="absolute h-2.5 w-2.5 rounded-full bg-current opacity-35 blur-[3px] dark:opacity-55" />
+              <span className="relative">
+                <ShapedLightSvg shape={shape} />
+              </span>
+            </span>
+          );
+        })}
+      </div>
     </div>
-  );
-}
-
-/**
- * Crisp, minimalist Christmas tree icon with a golden star and subtle lights.
- */
-export function ChristmasTreeIcon({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      className={`shrink-0 ${className}`}
-    >
-      {/* Trunk */}
-      <rect x="8.75" y="15.2" width="2.5" height="2.8" rx="0.6" fill="#92400E" />
-
-      {/* Layered pine silhouette */}
-      <path d="M10 3.6L14.2 9.2H5.8L10 3.6Z" fill="#22C55E" />
-      <path d="M10 6.8L15.4 12.6H4.6L10 6.8Z" fill="#16A34A" />
-      <path d="M10 10L16.4 15.6H3.6L10 10Z" fill="#15803D" />
-
-      {/* 4-point golden star on top */}
-      <path
-        d="M10 0.8L10.65 2.45L12.3 3.1L10.65 3.75L10 5.4L9.35 3.75L7.7 3.1L9.35 2.45L10 0.8Z"
-        fill="#FBBF24"
-        className="xmas-star-glow"
-      />
-
-      {/* Minimal ornament pinpoints */}
-      <circle cx="8.6" cy="9.5" r="0.85" fill="#FB7185" />
-      <circle cx="11.5" cy="11.4" r="0.85" fill="#FDE047" />
-      <circle cx="8.2" cy="13.8" r="0.85" fill="#7DD3FC" />
-      <circle cx="12.1" cy="14.1" r="0.85" fill="#FB7185" />
-    </svg>
   );
 }
