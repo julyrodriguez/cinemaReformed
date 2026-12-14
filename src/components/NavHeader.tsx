@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Menu,
   Moon,
+  Snowflake,
   Sparkles,
   Sun,
   X,
 } from "lucide-react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { applyTheme, getSavedTheme, saveTheme } from "@/lib/theme";
-import { ChristmasTreeBadge, HeaderChristmasLights } from "@/components/ChristmasLights";
+import { HeaderChristmasDecor } from "@/components/ChristmasLights";
 
 export type NewsItem = {
   id: string;
@@ -216,8 +217,8 @@ export default function NavHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 pt-2 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
-        <HeaderChristmasLights />
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
+        <HeaderChristmasDecor />
         {/* Left: Mobile Menu + Breadcrumbs (Ruta de donde estamos parados) */}
         <div className="relative z-10 flex min-w-0 items-center gap-3">
           {onPressMenu && (
@@ -232,7 +233,12 @@ export default function NavHeader({
           )}
 
           <div className="flex min-w-0 items-center gap-2">
-            <ChristmasTreeBadge />
+            <span
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-400 dark:ring-rose-800/50"
+              aria-hidden="true"
+            >
+              <Snowflake className="h-3 w-3" />
+            </span>
             <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title || "Cinemark"}
             </span>

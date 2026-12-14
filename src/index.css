@@ -476,158 +476,33 @@ html.dark textarea::placeholder {
   animation-play-state: paused;
 }
 
-/* ─── Christmas Tree Lights Twinkle Animations (Compositor-only opacity/transform) ─── */
-@keyframes xmas-bulb-twinkle-a {
-  0%, 14% {
-    opacity: 0.22;
-    transform: scale(0.94);
+/* ─── Minimalist Header Snowfall Animation (Compositor-only transform/opacity) ─── */
+@keyframes xmas-snow-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
   }
-  22%, 58% {
-    opacity: 1;
-    transform: scale(1.04);
+  15% {
+    opacity: var(--flake-opacity, 0.45);
   }
-  66%, 100% {
-    opacity: 0.22;
-    transform: scale(0.94);
-  }
-}
-
-@keyframes xmas-bulb-twinkle-b {
-  0%, 35% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-  44%, 76% {
-    opacity: 0.2;
-    transform: scale(0.94);
-  }
-  84%, 100% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-@keyframes xmas-bulb-twinkle-c {
-  0%, 24% {
-    opacity: 0.2;
-    transform: scale(0.94);
-  }
-  32%, 48% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-  56%, 70% {
-    opacity: 0.24;
-    transform: scale(0.95);
-  }
-  78%, 94% {
-    opacity: 1;
-    transform: scale(1.04);
+  85% {
+    opacity: var(--flake-opacity, 0.45);
   }
   100% {
-    opacity: 0.2;
-    transform: scale(0.94);
-  }
-}
-
-@keyframes xmas-halo-twinkle-a {
-  0%, 14% {
+    transform: translate3d(14px, 64px, 0) rotate(90deg);
     opacity: 0;
-    transform: scale(0.75);
-  }
-  22%, 58% {
-    opacity: 0.85;
-    transform: scale(1.12);
-  }
-  66%, 100% {
-    opacity: 0;
-    transform: scale(0.75);
   }
 }
 
-@keyframes xmas-halo-twinkle-b {
-  0%, 35% {
-    opacity: 0.85;
-    transform: scale(1.12);
-  }
-  44%, 76% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-  84%, 100% {
-    opacity: 0.85;
-    transform: scale(1.12);
-  }
-}
-
-@keyframes xmas-halo-twinkle-c {
-  0%, 24% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-  32%, 48% {
-    opacity: 0.9;
-    transform: scale(1.15);
-  }
-  56%, 70% {
-    opacity: 0.08;
-    transform: scale(0.8);
-  }
-  78%, 94% {
-    opacity: 0.85;
-    transform: scale(1.12);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-}
-
-.xmas-bulb {
-  transform-box: fill-box;
-  transform-origin: center top;
-  will-change: opacity, transform;
-}
-
-.xmas-halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: opacity, transform;
-}
-
-.xmas-bulb-a {
-  animation: xmas-bulb-twinkle-a 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-.xmas-halo-a {
-  animation: xmas-halo-twinkle-a 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-
-.xmas-bulb-b {
-  animation: xmas-bulb-twinkle-b 2.9s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-.xmas-halo-b {
-  animation: xmas-halo-twinkle-b 2.9s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-
-.xmas-bulb-c {
-  animation: xmas-bulb-twinkle-c 3.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-.xmas-halo-c {
-  animation: xmas-halo-twinkle-c 3.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+.xmas-snow-particle {
+  will-change: transform, opacity;
+  animation: xmas-snow-fall 7s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas-bulb-a,
-  .xmas-bulb-b,
-  .xmas-bulb-c {
+  .xmas-snow-particle {
     animation: none !important;
-    opacity: 0.92;
-  }
-  .xmas-halo-a,
-  .xmas-halo-b,
-  .xmas-halo-c {
-    animation: none !important;
-    opacity: 0.45;
+    opacity: 0 !important;
   }
 }
 

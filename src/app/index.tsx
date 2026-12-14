@@ -21,7 +21,6 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import NavHeader from "@/components/NavHeader";
 import CineProfileModal from "@/components/cineProfileModal";
 import SidebarUserLogo from "@/components/SidebarUserLogo";
-import { HeaderChristmasLights, SidebarChristmasLights } from "@/components/ChristmasLights";
 import { IpAccessGate } from "@/components/IpAccessGate";
 import SEOHead from "@/components/SEOHead";
 import { auth, db, CINES_COLLECTION } from "../lib/firebaseConfig";
@@ -656,9 +655,7 @@ export default function Home() {
     const roleLabel = isAdmin ? "ADMIN" : isOficinas ? "OFICINAS" : "CINE";
 
     return (
-      <div className="relative flex h-full flex-col justify-between pb-3 pt-5">
-        <HeaderChristmasLights segments={3} />
-        <SidebarChristmasLights />
+      <div className="flex h-full flex-col justify-between py-3">
         {/* Top Workspace Header */}
         <div className="px-2.5">
           <div className="flex items-center gap-1">
@@ -1090,7 +1087,7 @@ export default function Home() {
                 width: sidebarExpanded ? 232 : 54,
                 transition: "width 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1)",
               }}
-              className={`absolute inset-y-0 left-0 h-full overflow-hidden border-r border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/95 ${
+              className={`absolute inset-y-0 left-0 h-full border-r border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/95 ${
                 !isSidebarPinned && isHovered
                   ? "shadow-2xl shadow-slate-900/15 dark:shadow-black/60"
                   : ""
@@ -1114,7 +1111,7 @@ export default function Home() {
             style={{
               transform: isDrawerOpen ? "translateX(0)" : "translateX(-100%)",
             }}
-            className="fixed inset-y-0 left-0 z-50 w-72 overflow-hidden border-r border-slate-200 bg-white shadow-stripe-lg transition-transform duration-200 ease-out dark:border-zinc-800 dark:bg-zinc-950"
+            className="fixed inset-y-0 left-0 z-50 w-72 border-r border-slate-200 bg-white shadow-stripe-lg transition-transform duration-200 ease-out dark:border-zinc-800 dark:bg-zinc-950"
           >
             {renderSidebarContent(true)}
           </aside>
