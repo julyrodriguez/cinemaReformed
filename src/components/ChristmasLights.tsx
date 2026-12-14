@@ -1,30 +1,5 @@
 import React from "react";
 
-type Flake = {
-  left: string;
-  size: number;
-  duration: string;
-  delay: string;
-  opacity: number;
-  kind: "dot" | "star";
-};
-
-const SNOWFLAKES: Flake[] = [
-  { left: "4%", size: 3, duration: "6.5s", delay: "-1.2s", opacity: 0.55, kind: "dot" },
-  { left: "11%", size: 8, duration: "8.2s", delay: "-4.5s", opacity: 0.4, kind: "star" },
-  { left: "18%", size: 2.5, duration: "5.8s", delay: "-2.8s", opacity: 0.5, kind: "dot" },
-  { left: "26%", size: 3.5, duration: "7.4s", delay: "-0.6s", opacity: 0.45, kind: "dot" },
-  { left: "33%", size: 9, duration: "9.0s", delay: "-5.1s", opacity: 0.35, kind: "star" },
-  { left: "41%", size: 2.5, duration: "6.2s", delay: "-3.4s", opacity: 0.5, kind: "dot" },
-  { left: "49%", size: 3, duration: "7.8s", delay: "-1.9s", opacity: 0.45, kind: "dot" },
-  { left: "57%", size: 8, duration: "8.6s", delay: "-6.0s", opacity: 0.38, kind: "star" },
-  { left: "64%", size: 2.5, duration: "6.0s", delay: "-0.9s", opacity: 0.52, kind: "dot" },
-  { left: "72%", size: 3.5, duration: "7.2s", delay: "-4.1s", opacity: 0.45, kind: "dot" },
-  { left: "79%", size: 9, duration: "8.8s", delay: "-2.3s", opacity: 0.36, kind: "star" },
-  { left: "86%", size: 2.5, duration: "6.4s", delay: "-5.5s", opacity: 0.5, kind: "dot" },
-  { left: "93%", size: 3, duration: "7.5s", delay: "-1.5s", opacity: 0.48, kind: "dot" },
-];
-
 type LightShape = "tree" | "star" | "bauble" | "gift";
 
 const SHAPE_SEQUENCE: LightShape[] = ["tree", "star", "bauble", "gift"];
@@ -78,15 +53,88 @@ function ShapedLightSvg({ shape }: { shape: LightShape }) {
   );
 }
 
+function CenterChristmasTree() {
+  return (
+    <svg
+      viewBox="0 0 32 36"
+      fill="none"
+      className="h-9 w-8 drop-shadow-[0_1px_3px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_1px_6px_rgba(34,197,94,0.22)]"
+    >
+      {/* Subtle golden glow behind star */}
+      <circle cx="16" cy="5.2" r="4.5" fill="#FBBF24" opacity="0.22" />
+
+      {/* Trunk */}
+      <rect x="13.8" y="29" width="4.4" height="5" rx="1" fill="#92400E" />
+
+      {/* Layered evergreen boughs */}
+      <path d="M16 7.2L22.8 16H9.2L16 7.2Z" fill="#22C55E" />
+      <path d="M16 12.6L25.2 22.8H6.8L16 12.6Z" fill="#16A34A" />
+      <path d="M16 18.6L27.4 29.6H4.6L16 18.6Z" fill="#15803D" />
+
+      {/* Subtle highlight garland curves */}
+      <path
+        d="M11.6 15.2Q16 17.4 20.4 15.2M9.2 21.8Q16 24.4 22.8 21.8M7.4 28Q16 30.8 24.6 28"
+        stroke="#FDE68A"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+
+      {/* Star on top */}
+      <path
+        d="M16 1.2L17.2 3.9L20.1 4.2L17.9 6.1L18.5 8.9L16 7.5L13.5 8.9L14.1 6.1L11.9 4.2L14.8 3.9L16 1.2Z"
+        fill="#FBBF24"
+      />
+
+      {/* Tiny festive ornaments */}
+      <circle cx="13.8" cy="14.4" r="1.25" fill="#EF4444" />
+      <circle cx="18.6" cy="18.2" r="1.25" fill="#FACC15" />
+      <circle cx="12.2" cy="20.6" r="1.25" fill="#38BDF8" />
+      <circle cx="16.4" cy="24.2" r="1.3" fill="#EF4444" />
+      <circle cx="20.8" cy="26.4" r="1.25" fill="#FACC15" />
+      <circle cx="10.8" cy="26.8" r="1.25" fill="#F43F5E" />
+    </svg>
+  );
+}
+
+function LightRow({ count, offset }: { count: number; offset: number }) {
+  return (
+    <div className="flex flex-1 items-center justify-around">
+      {Array.from({ length: count }).map((_, i) => {
+        const idx = offset + i;
+        const shape = SHAPE_SEQUENCE[idx % SHAPE_SEQUENCE.length];
+        const delay = `${-((idx * 0.75) % 6.4).toFixed(2)}s`;
+        const fallbackColor = FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
+
+        return (
+          <span
+            key={idx}
+            className={`xmas-shape-light relative inline-flex items-center justify-center ${
+              i >= 5 ? "hidden md:inline-flex" : ""
+            }`}
+            style={{
+              color: fallbackColor,
+              animationDelay: delay,
+            }}
+          >
+            <span className="absolute h-2.5 w-2.5 rounded-full bg-current opacity-35 blur-[3px] dark:opacity-55" />
+            <span className="relative">
+              <ShapedLightSvg shape={shape} />
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
- * Minimalist seasonal header decoration:
- * - Subtle crimson / gold / pine top hairline accent
- * - Soft ambient festive gradient wash & gentle snowfall
- * - Bottom row of color-changing Christmas-shaped lights (tree, star, bauble, gift)
+ * Seasonal header decoration:
+ * - Subtle crimson / gold / pine top hairline accent & ambient tint
+ * - Centered Christmas tree in the middle of the header
+ * - Bottom row of color-changing Christmas-shaped lights on both sides, leaving a clean gap under the tree
  */
 export function HeaderChristmasDecor() {
-  const lightCount = 24;
-
   return (
     <div
       aria-hidden="true"
@@ -98,76 +146,16 @@ export function HeaderChristmasDecor() {
       {/* Subtle seasonal ambient tint */}
       <div className="absolute inset-0 bg-gradient-to-r from-rose-500/[0.045] via-amber-400/[0.025] to-emerald-500/[0.045] dark:from-rose-500/[0.07] dark:via-amber-400/[0.03] dark:to-emerald-500/[0.07]" />
 
-      {/* Gentle drifting snowflakes */}
-      {SNOWFLAKES.map((flake, idx) =>
-        flake.kind === "dot" ? (
-          <span
-            key={idx}
-            className="xmas-snow-particle absolute -top-2 rounded-full bg-sky-400/70 dark:bg-white/80"
-            style={
-              {
-                left: flake.left,
-                width: `${flake.size}px`,
-                height: `${flake.size}px`,
-                "--flake-opacity": flake.opacity,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-              } as React.CSSProperties
-            }
-          />
-        ) : (
-          <svg
-            key={idx}
-            viewBox="0 0 12 12"
-            fill="none"
-            className="xmas-snow-particle absolute -top-3 text-sky-400/75 dark:text-sky-200/75"
-            style={
-              {
-                left: flake.left,
-                width: `${flake.size}px`,
-                height: `${flake.size}px`,
-                "--flake-opacity": flake.opacity,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-              } as React.CSSProperties
-            }
-          >
-            <path
-              d="M6 1v10M1 6h10M2.5 2.5l7 7M9.5 2.5l-7 7"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-          </svg>
-        )
-      )}
+      {/* Centered Christmas tree */}
+      <div className="absolute inset-y-0 left-1/2 flex -translate-x-1/2 items-center justify-center">
+        <CenterChristmasTree />
+      </div>
 
-      {/* Bottom edge row of non-hanging, color-changing Christmas-shaped lights */}
-      <div className="absolute inset-x-0 bottom-[2px] flex items-center justify-between px-3 sm:px-5">
-        {Array.from({ length: lightCount }).map((_, idx) => {
-          const shape = SHAPE_SEQUENCE[idx % SHAPE_SEQUENCE.length];
-          const delay = `${-((idx * 0.75) % 6.4).toFixed(2)}s`;
-          const fallbackColor = FALLBACK_COLORS[idx % FALLBACK_COLORS.length];
-
-          return (
-            <span
-              key={idx}
-              className={`xmas-shape-light relative inline-flex items-center justify-center ${
-                idx >= 12 ? "hidden md:inline-flex" : ""
-              }`}
-              style={{
-                color: fallbackColor,
-                animationDelay: delay,
-              }}
-            >
-              {/* Soft glow behind the shaped light */}
-              <span className="absolute h-2.5 w-2.5 rounded-full bg-current opacity-35 blur-[3px] dark:opacity-55" />
-              <span className="relative">
-                <ShapedLightSvg shape={shape} />
-              </span>
-            </span>
-          );
-        })}
+      {/* Bottom edge row of non-hanging, color-changing Christmas-shaped lights with gap in the middle */}
+      <div className="absolute inset-x-0 bottom-[2px] flex items-center px-2 sm:px-4">
+        <LightRow count={10} offset={0} />
+        <div className="w-16 shrink-0 sm:w-24" />
+        <LightRow count={10} offset={10} />
       </div>
     </div>
   );

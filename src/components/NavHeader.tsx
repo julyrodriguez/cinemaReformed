@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Menu,
   Moon,
-  Snowflake,
   Sparkles,
   Sun,
   X,
@@ -233,12 +232,6 @@ export default function NavHeader({
           )}
 
           <div className="flex min-w-0 items-center gap-2">
-            <span
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-400 dark:ring-rose-800/50"
-              aria-hidden="true"
-            >
-              <Snowflake className="h-3 w-3" />
-            </span>
             <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title || "Cinemark"}
             </span>
