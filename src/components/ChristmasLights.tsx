@@ -89,3 +89,38 @@ export function HeaderChristmasDecor() {
     </div>
   );
 }
+
+/**
+ * Crisp, minimalist Christmas tree icon with a golden star and subtle lights.
+ */
+export function ChristmasTreeIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      className={`shrink-0 ${className}`}
+    >
+      {/* Trunk */}
+      <rect x="8.75" y="15.2" width="2.5" height="2.8" rx="0.6" fill="#92400E" />
+
+      {/* Layered pine silhouette */}
+      <path d="M10 3.6L14.2 9.2H5.8L10 3.6Z" fill="#22C55E" />
+      <path d="M10 6.8L15.4 12.6H4.6L10 6.8Z" fill="#16A34A" />
+      <path d="M10 10L16.4 15.6H3.6L10 10Z" fill="#15803D" />
+
+      {/* 4-point golden star on top */}
+      <path
+        d="M10 0.8L10.65 2.45L12.3 3.1L10.65 3.75L10 5.4L9.35 3.75L7.7 3.1L9.35 2.45L10 0.8Z"
+        fill="#FBBF24"
+        className="xmas-star-glow"
+      />
+
+      {/* Minimal ornament pinpoints */}
+      <circle cx="8.6" cy="9.5" r="0.85" fill="#FB7185" />
+      <circle cx="11.5" cy="11.4" r="0.85" fill="#FDE047" />
+      <circle cx="8.2" cy="13.8" r="0.85" fill="#7DD3FC" />
+      <circle cx="12.1" cy="14.1" r="0.85" fill="#FB7185" />
+    </svg>
+  );
+}

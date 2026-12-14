@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { applyTheme, getSavedTheme, saveTheme } from "@/lib/theme";
-import { HeaderChristmasDecor } from "@/components/ChristmasLights";
+import { HeaderChristmasDecor, ChristmasTreeIcon } from "@/components/ChristmasLights";
 
 export type NewsItem = {
   id: string;
@@ -234,10 +234,10 @@ export default function NavHeader({
 
           <div className="flex min-w-0 items-center gap-2">
             <span
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-400 dark:ring-rose-800/50"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-50 ring-1 ring-emerald-200/80 dark:bg-emerald-950/50 dark:ring-emerald-800/50"
               aria-hidden="true"
             >
-              <Snowflake className="h-3 w-3" />
+              <ChristmasTreeIcon className="h-4 w-4" />
             </span>
             <span className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-zinc-100">
               {title || "Cinemark"}
@@ -263,8 +263,16 @@ export default function NavHeader({
           </div>
         </div>
 
-        {/* Right Actions: Dark Mode Toggle */}
+        {/* Right Actions: Seasonal Badge + Dark Mode Toggle */}
         <div className="relative z-10 flex shrink-0 items-center gap-2">
+          <div
+            aria-hidden="true"
+            className="hidden sm:inline-flex h-7 items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50/70 px-2.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/35 dark:text-emerald-300 select-none"
+          >
+            <Snowflake className="h-3 w-3 text-sky-500 dark:text-sky-300" />
+            <span>Felices Fiestas</span>
+          </div>
+
           <button
             type="button"
             onClick={handleToggleTheme}

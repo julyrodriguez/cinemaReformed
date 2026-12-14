@@ -499,10 +499,32 @@ html.dark textarea::placeholder {
   animation: xmas-snow-fall 7s linear infinite;
 }
 
+@keyframes xmas-star-pulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.xmas-star-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: xmas-star-pulse 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .xmas-snow-particle {
     animation: none !important;
     opacity: 0 !important;
+  }
+  .xmas-star-glow {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }
 
