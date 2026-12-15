@@ -531,6 +531,137 @@ html.dark textarea::placeholder {
     opacity: 0.9 !important;
     transform: none !important;
   }
+  .xmas-bg-layer,
+  .xmas-reindeer-stage {
+    display: none !important;
+  }
+}
+
+/* ─── Christmas Background Effects (Santa Sleigh + Curious Reindeer) ─── */
+.xmas-bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.xmas-sparkle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xmas-sleigh {
+  position: absolute;
+  top: 46px;
+  left: -340px;
+  width: 290px;
+  height: auto;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
+}
+
+html.dark .xmas-sleigh {
+  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.28));
+}
+
+.xmas-reindeer-stage {
+  position: fixed;
+  bottom: 10px;
+  right: 14px;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  z-index: 35;
+  overflow: visible;
+  transform: translate3d(150px, 0, 0);
+  opacity: 0;
+  transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.xmas-reindeer-stage.is-in {
+  transform: translate3d(0, 0, 0);
+  opacity: 0.78;
+}
+
+html.dark .xmas-reindeer-stage.is-in {
+  opacity: 0.86;
+}
+
+.xmas-reindeer-stage.is-leaving {
+  transform: translate3d(150px, 0, 0);
+  opacity: 0;
+  transition: transform 0.95s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.4s ease 0.45s;
+}
+
+.xmas-reindeer-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
+}
+
+.xmas-reindeer-stage.trotting .xmas-reindeer-svg {
+  animation: xmasReindeerTrot 0.28s ease-in-out infinite;
+}
+
+.xmas-reindeer-stage.leaving-flip .xmas-reindeer-svg {
+  transform: scaleX(-1);
+  animation: xmasReindeerTrotFlip 0.24s ease-in-out infinite;
+}
+
+.xmas-reindeer-head-front {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.xmas-reindeer-head-side {
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+.xmas-reindeer-stage.looking .xmas-reindeer-head-front {
+  opacity: 1;
+}
+
+.xmas-reindeer-stage.looking .xmas-reindeer-head-side {
+  opacity: 0;
+}
+
+.xmas-eye-lid {
+  transform-origin: center;
+  animation: xmasEyeBlink 3.2s infinite;
+}
+
+@keyframes xmasReindeerTrot {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+@keyframes xmasReindeerTrotFlip {
+  0%, 100% {
+    transform: scaleX(-1) translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: scaleX(-1) translateY(-6px) rotate(2deg);
+  }
+}
+
+@keyframes xmasEyeBlink {
+  0%, 44%, 48%, 100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
 }
 
 

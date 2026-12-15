@@ -12,7 +12,7 @@ export default function PageContainer({ children }: Props) {
   const { pagePadding, contentMaxWidth } = useAppLayout();
 
   return (
-    <View style={[styles.outer, { backgroundColor: THEME.colors.bg }]}>
+    <View style={[styles.outer, { backgroundColor: "transparent" }]}>
       <View
         style={[
           styles.inner,

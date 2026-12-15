@@ -1073,7 +1073,7 @@ export default function Home() {
         description="Panel corporativo de control y gestión de proyección cinematográfica. Programación semanal, control de salas, eventos, trailers y copias DCP."
         pathname="/"
       />
-      <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <div className="flex h-screen w-full overflow-hidden bg-transparent text-slate-900 dark:text-zinc-100">
         {/* Desktop Sidebar (Hidden/Compact Rail by default, expands on hover or pin) */}
         {!isMobile && (
           <div
@@ -1118,7 +1118,7 @@ export default function Home() {
         )}
 
         {/* Main Workspace Content Column */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-slate-50 dark:bg-zinc-950">
+        <div className="relative z-[1] flex min-w-0 flex-1 flex-col overflow-hidden bg-transparent">
           <NavHeader
             title={cineLabel}
             sectionLabel={MAIN_TAB_META[mainTab].label}

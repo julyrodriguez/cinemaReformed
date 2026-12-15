@@ -3,6 +3,7 @@ import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebaseConfig';
 import { applyTheme, getSavedTheme } from '@/lib/theme';
+import { ChristmasBackgroundEffects } from '@/components/ChristmasBackgroundEffects';
 
 import Home from './app/index';
 import Login from './app/login';
@@ -68,19 +69,22 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/admin-cines" element={<AdminCinesScreen />} />
-      <Route path="/oficinas-calendario" element={<OficinasCalendarioScreen />} />
-      <Route path="/oficinas-eventos" element={<OficinasEventosScreen />} />
-      <Route path="/calendario" element={<CalendarioScreen />} />
-      <Route path="/eventos" element={<EventosScreen />} />
-      <Route path="/creditos" element={<CreditosScreen />} />
-      <Route path="/rma" element={<RmaScreen />} />
-      <Route path="/dcp" element={<DcpScreen />} />
-      <Route path="/mantenimientos" element={<MantenimientosScreen />} />
-      <Route path="*" element={<NotFoundScreen />} />
-    </Routes>
+    <>
+      <ChristmasBackgroundEffects />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin-cines" element={<AdminCinesScreen />} />
+        <Route path="/oficinas-calendario" element={<OficinasCalendarioScreen />} />
+        <Route path="/oficinas-eventos" element={<OficinasEventosScreen />} />
+        <Route path="/calendario" element={<CalendarioScreen />} />
+        <Route path="/eventos" element={<EventosScreen />} />
+        <Route path="/creditos" element={<CreditosScreen />} />
+        <Route path="/rma" element={<RmaScreen />} />
+        <Route path="/dcp" element={<DcpScreen />} />
+        <Route path="/mantenimientos" element={<MantenimientosScreen />} />
+        <Route path="*" element={<NotFoundScreen />} />
+      </Routes>
+    </>
   );
 }
