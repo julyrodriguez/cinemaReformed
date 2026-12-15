@@ -216,7 +216,7 @@ export default function NavHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white/95 px-4 pb-2 backdrop-blur-md transition-colors dark:border-zinc-800/80 dark:bg-zinc-950/95 lg:px-6">
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between overflow-hidden border-b border-slate-200/80 bg-white px-4 pb-2 transition-colors dark:border-zinc-800/80 dark:bg-zinc-950 lg:px-6">
         <HeaderChristmasDecor />
         {/* Left: Mobile Menu + Breadcrumbs (Ruta de donde estamos parados) */}
         <div className="relative z-10 flex min-w-0 items-center gap-3">

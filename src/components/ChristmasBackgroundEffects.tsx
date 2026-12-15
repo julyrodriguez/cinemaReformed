@@ -51,6 +51,11 @@ export function ChristmasBackgroundEffects() {
     let sleighBaseY = 64;
     let sleighT = 0;
 
+    const startLoop = () => {
+      if (rafId !== null || cancelled) return;
+      rafId = requestAnimationFrame(tick);
+    };
+
     const launchSleigh = () => {
       if (cancelled) return;
       if (document.hidden) {
@@ -63,6 +68,7 @@ export function ChristmasBackgroundEffects() {
       sleighT = 0;
       const isDark = document.documentElement.classList.contains("dark");
       sleigh.style.opacity = isDark ? "0.36" : "0.26";
+      startLoop();
     };
 
     const scheduleNextSleigh = (delayMs: number) => {
@@ -73,9 +79,12 @@ export function ChristmasBackgroundEffects() {
     scheduleNextSleigh(2200);
 
     const tick = () => {
+      rafId = null;
       if (cancelled) return;
       if (document.hidden) {
-        rafId = requestAnimationFrame(tick);
+        if (sleighActive || sparkles.length > 0) {
+          rafId = requestAnimationFrame(tick);
+        }
         return;
       }
 
@@ -124,10 +133,11 @@ export function ChristmasBackgroundEffects() {
         ctx.fill();
       }
 
-      rafId = requestAnimationFrame(tick);
+      // Solo mantener el loop activo mientras Papá Noel o sus chispas estén en pantalla
+      if (sleighActive || sparkles.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      }
     };
-
-    rafId = requestAnimationFrame(tick);
 
     // ─── 2. Reno curioso en el costado inferior derecho (cada 20s) ───
     const runReindeerCycle = () => {

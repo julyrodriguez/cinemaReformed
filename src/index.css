@@ -476,53 +476,21 @@ html.dark textarea::placeholder {
   animation-play-state: paused;
 }
 
-/* Color-changing Christmas shape lights along the bottom of the header */
+/* Twinkling Christmas shape lights along the bottom of the header (compositor-only: opacity + transform) */
 @keyframes xmas-color-cycle {
   0%, 100% {
-    color: #ef4444;
     opacity: 0.95;
     transform: scale(1);
   }
-  12% {
-    color: #ef4444;
-    opacity: 0.35;
-    transform: scale(0.92);
-  }
-  25% {
-    color: #f59e0b;
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  37% {
-    color: #f59e0b;
-    opacity: 0.35;
-    transform: scale(0.92);
-  }
   50% {
-    color: #22c55e;
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  62% {
-    color: #22c55e;
-    opacity: 0.35;
+    opacity: 0.32;
     transform: scale(0.92);
-  }
-  75% {
-    color: #38bdf8;
-    opacity: 1;
-    transform: scale(1.06);
-  }
-  87% {
-    color: #f43f5e;
-    opacity: 0.45;
-    transform: scale(0.94);
   }
 }
 
 .xmas-shape-light {
   will-change: transform, opacity;
-  animation: xmas-color-cycle 6.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  animation: xmas-color-cycle 3.2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -562,11 +530,6 @@ html.dark textarea::placeholder {
   height: auto;
   opacity: 0;
   will-change: transform, opacity;
-  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
-}
-
-html.dark .xmas-sleigh {
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.28));
 }
 
 .xmas-reindeer-stage {
@@ -602,7 +565,6 @@ html.dark .xmas-reindeer-stage.is-in {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.18));
 }
 
 .xmas-reindeer-stage.trotting .xmas-reindeer-svg {

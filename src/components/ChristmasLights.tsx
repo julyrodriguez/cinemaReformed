@@ -58,7 +58,7 @@ function CenterChristmasTree() {
     <svg
       viewBox="0 0 32 36"
       fill="none"
-      className="h-9 w-8 drop-shadow-[0_1px_3px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_1px_6px_rgba(34,197,94,0.22)]"
+      className="h-9 w-8"
     >
       {/* Subtle golden glow behind star */}
       <circle cx="16" cy="5.2" r="4.5" fill="#FBBF24" opacity="0.22" />
@@ -117,7 +117,6 @@ function LightRow({ count, offset }: { count: number; offset: number }) {
               animationDelay: delay,
             }}
           >
-            <span className="absolute h-2.5 w-2.5 rounded-full bg-current opacity-35 blur-[3px] dark:opacity-55" />
             <span className="relative">
               <ShapedLightSvg shape={shape} />
             </span>

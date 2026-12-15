@@ -1618,7 +1618,7 @@ export default function StockMaterialesScreen() {
                       return (
                         <span
                           key={cat}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wide border backdrop-blur-md shadow-xs tabular-nums ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wide border shadow-xs tabular-nums ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}`}
                         >
                           {renderCategoryIcon(cat, 10)}
                           <span>
@@ -1638,7 +1638,7 @@ export default function StockMaterialesScreen() {
                       type="button"
                       onClick={() => handleOpenEdit(item)}
                       title="Editar película / imagen / stock"
-                      className="w-7 h-7 rounded-xl bg-slate-950/75 hover:bg-slate-900 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <Edit3 size={12} />
                     </button>
@@ -1646,7 +1646,7 @@ export default function StockMaterialesScreen() {
                       type="button"
                       onClick={() => setDeleteTarget(item)}
                       title="Eliminar película"
-                      className="w-7 h-7 rounded-xl bg-slate-950/75 hover:bg-rose-600 text-white flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-xl bg-slate-950/85 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <Trash2 size={12} />
                     </button>
@@ -1654,7 +1654,7 @@ export default function StockMaterialesScreen() {
 
                   {/* Active Exposition Floating Badge */}
                   {totals.exposicion > 0 && (
-                    <div className="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-xl bg-emerald-600/95 text-white text-[11px] font-extrabold flex items-center justify-between shadow-sm backdrop-blur-xs tabular-nums pointer-events-none">
+                    <div className="absolute bottom-2 left-2 right-2 px-2.5 py-1 rounded-xl bg-emerald-600/95 text-white text-[11px] font-extrabold flex items-center justify-between shadow-sm tabular-nums pointer-events-none">
                       <span className="inline-flex items-center gap-1">
                         <Eye size={12} />
                         En Exposición
@@ -2303,7 +2303,7 @@ export default function StockMaterialesScreen() {
                               setImageMode("none");
                             }}
                             title="Quitar imagen y dejar sin imagen"
-                            className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-rose-600 text-white text-[10px] font-bold flex items-center gap-1 backdrop-blur-xs shadow-sm transition-colors cursor-pointer"
+                            className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-rose-600 text-white text-[10px] font-bold flex items-center gap-1 shadow-sm transition-colors cursor-pointer"
                           >
                             <X size={11} />
                             Quitar
@@ -2330,7 +2330,7 @@ export default function StockMaterialesScreen() {
                       )}
 
                       {/* Floating Bottom Info Overlay */}
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5 rounded-xl bg-slate-950/88 text-white p-2.5 text-[11px] backdrop-blur-md shadow-lg border border-white/10">
+                      <div className="absolute bottom-2.5 left-2.5 right-2.5 rounded-xl bg-slate-950/90 text-white p-2.5 text-[11px] shadow-lg border border-white/10">
                         <div className="font-extrabold truncate leading-tight">
                           {formTitulo.trim() || "Sin título asignado"}
                         </div>

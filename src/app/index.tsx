@@ -1087,7 +1087,7 @@ export default function Home() {
                 width: sidebarExpanded ? 232 : 54,
                 transition: "width 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1)",
               }}
-              className={`absolute inset-y-0 left-0 h-full border-r border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/95 ${
+              className={`absolute inset-y-0 left-0 h-full border-r border-slate-200/80 bg-white dark:border-zinc-800/80 dark:bg-zinc-950 ${
                 !isSidebarPinned && isHovered
                   ? "shadow-2xl shadow-slate-900/15 dark:shadow-black/60"
                   : ""
