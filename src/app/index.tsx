@@ -8,15 +8,26 @@ import {
   Lock,
   LockOpen,
   LogOut,
+  Minus,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   RefreshCw,
+  RotateCcw,
   ServerOff,
   Settings,
   Shield,
   X,
+  ZoomIn,
 } from "lucide-react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import {
+  useZoom,
+  MIN_UI_ZOOM,
+  MAX_UI_ZOOM,
+  STEP_UI_ZOOM,
+  DEFAULT_UI_ZOOM,
+} from "@/context/ZoomContext";
 
 import NavHeader from "@/components/NavHeader";
 import CineProfileModal from "@/components/cineProfileModal";
@@ -180,7 +191,21 @@ export default function Home() {
     }
   });
   const [isHovered, setIsHovered] = useState(false);
+  const [isDraggingZoom, setIsDraggingZoom] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { zoom, setZoom, zoomIn, zoomOut, resetZoom } = useZoom();
+  const zoomPercentProgress = ((zoom - MIN_UI_ZOOM) / (MAX_UI_ZOOM - MIN_UI_ZOOM)) * 100;
+
+  useEffect(() => {
+    if (!isDraggingZoom) return;
+    const stopDragging = () => setIsDraggingZoom(false);
+    window.addEventListener("pointerup", stopDragging);
+    window.addEventListener("pointercancel", stopDragging);
+    return () => {
+      window.removeEventListener("pointerup", stopDragging);
+      window.removeEventListener("pointercancel", stopDragging);
+    };
+  }, [isDraggingZoom]);
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -651,7 +676,7 @@ export default function Home() {
   }
 
   function renderSidebarContent(isDrawer = false) {
-    const isExpanded = isSidebarPinned || isHovered || isDrawer;
+    const isExpanded = isSidebarPinned || isHovered || isDraggingZoom || isDrawer;
     const roleLabel = isAdmin ? "ADMIN" : isOficinas ? "OFICINAS" : "CINE";
 
     return (
@@ -827,8 +852,106 @@ export default function Home() {
           })}
         </div>
 
+        {/* Accessibility / UI Zoom Control */}
+        <div className="px-2.5 shrink-0">
+          <div className="my-2 h-px bg-slate-200/80 dark:bg-zinc-800/80" />
+
+          {isExpanded ? (
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-2.5 py-2 dark:border-zinc-800/80 dark:bg-zinc-900/60">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <ZoomIn className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <span className="truncate text-[11px] font-bold text-slate-700 dark:text-zinc-200">
+                    Tamaño de vista
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  disabled={zoom === DEFAULT_UI_ZOOM}
+                  title={
+                    zoom === DEFAULT_UI_ZOOM
+                      ? "Tamaño estándar (100%)"
+                      : "Restablecer al 100%"
+                  }
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold transition-colors ${
+                    zoom === DEFAULT_UI_ZOOM
+                      ? "bg-slate-200/80 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 cursor-default"
+                      : "bg-rose-100 text-rose-700 hover:bg-rose-200 dark:bg-rose-950/70 dark:text-rose-300 dark:hover:bg-rose-900/70 cursor-pointer"
+                  }`}
+                >
+                  <span>{zoom}%</span>
+                  {zoom !== DEFAULT_UI_ZOOM && <RotateCcw className="h-2.5 w-2.5" />}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={zoomOut}
+                  disabled={zoom <= MIN_UI_ZOOM}
+                  aria-label="Reducir tamaño de la interfaz"
+                  title="Reducir zoom (-5%)"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-rose-400 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-rose-500 dark:hover:text-rose-400 cursor-pointer"
+                >
+                  <Minus className="h-3 w-3" />
+                </button>
+
+                <input
+                  type="range"
+                  min={MIN_UI_ZOOM}
+                  max={MAX_UI_ZOOM}
+                  step={STEP_UI_ZOOM}
+                  value={zoom}
+                  onPointerDown={() => setIsDraggingZoom(true)}
+                  onChange={(e) => setZoom(Number(e.target.value))}
+                  aria-label="Ajustar zoom de la interfaz"
+                  className="zoom-slider min-w-0 flex-1 cursor-pointer"
+                  style={{
+                    background: `linear-gradient(to right, ${
+                      themeMode === "dark" ? "#E11D48" : "#BE123C"
+                    } 0%, ${
+                      themeMode === "dark" ? "#E11D48" : "#BE123C"
+                    } ${zoomPercentProgress}%, ${
+                      themeMode === "dark" ? "#3F3F46" : "#CBD5E1"
+                    } ${zoomPercentProgress}%, ${
+                      themeMode === "dark" ? "#3F3F46" : "#CBD5E1"
+                    } 100%)`,
+                  }}
+                />
+
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  disabled={zoom >= MAX_UI_ZOOM}
+                  aria-label="Agrandar tamaño de la interfaz"
+                  title="Aumentar zoom (+5%)"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-rose-400 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-rose-500 dark:hover:text-rose-400 cursor-pointer"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={resetZoom}
+              title={`Tamaño de vista: ${zoom}% (pasá el cursor para ajustar)`}
+              className="relative flex h-9 w-full items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-rose-600 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-rose-400"
+            >
+              <ZoomIn className="h-4 w-4" />
+              {zoom !== DEFAULT_UI_ZOOM && (
+                <span className="absolute -top-0.5 right-0.5 rounded bg-rose-600 px-1 text-[8px] font-black leading-tight text-white">
+                  {zoom}
+                </span>
+              )}
+            </button>
+          )}
+        </div>
+
         {/* Footer Actions */}
-        <div className="px-2.5">
+        <div className="px-2.5 shrink-0">
           <div className="my-2.5 h-px bg-slate-200/80 dark:bg-zinc-800/80" />
 
           <div className="space-y-0.5">
@@ -1064,7 +1187,7 @@ export default function Home() {
     return null;
   }
 
-  const sidebarExpanded = isSidebarPinned || isHovered;
+  const sidebarExpanded = isSidebarPinned || isHovered || isDraggingZoom;
 
   return (
     <>
@@ -1078,13 +1201,13 @@ export default function Home() {
         {!isMobile && (
           <div
             className="relative z-40 h-full shrink-0"
-            style={{ width: isSidebarPinned ? 232 : 54 }}
+            style={{ width: isSidebarPinned ? 248 : 54 }}
           >
             <aside
               onMouseEnter={() => setIsHovered(true)}
               onMouseLeave={() => setIsHovered(false)}
               style={{
-                width: sidebarExpanded ? 232 : 54,
+                width: sidebarExpanded ? 248 : 54,
                 transition: "width 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1)",
               }}
               className={`absolute inset-y-0 left-0 h-full border-r border-slate-200/80 bg-white dark:border-zinc-800/80 dark:bg-zinc-950 ${
@@ -1134,6 +1257,7 @@ export default function Home() {
           <div className="flex flex-1 flex-col items-center overflow-y-auto overflow-x-hidden">
             <div
               style={{
+                zoom: zoom / 100,
                 maxWidth: mainTab === "PROGRAMACIÓN" ? "98.5%" : contentMaxWidth,
                 paddingLeft:
                   mainTab === "PROGRAMACIÓN"

@@ -25,6 +25,20 @@ export type NewsItem = {
 
 const DEFAULT_NEWS: NewsItem[] = [
   {
+    id: "accesibilidad-zoom-vista",
+    tag: "ACCESIBILIDAD",
+    badgeColor: "#FB7185",
+    badgeBg: "rgba(244, 63, 94, 0.14)",
+    icon: "magnify-plus-outline",
+    title: "Nuevo Control de Tamaño de Vista (Zoom) en el Menú Lateral",
+    message:
+      "Accesibilidad: Ahora podés agrandar o achicar toda la interfaz (85% a 150%) desde la barrita del menú lateral.",
+    detail:
+      "Se incorporó un control deslizante de Tamaño de Vista en la barra lateral (arriba de Configuración) para ampliar tarjetas, textos, tablas y controles entre 85% y 150%. Las columnas se reacomodan automáticamente hacia abajo y tu preferencia queda guardada.",
+    ticker: "UI:ZOOM ▲",
+    date: "Nuevo",
+  },
+  {
     id: "stock-materiales-servicios",
     tag: "MATERIALES",
     badgeColor: "#38BDF8",

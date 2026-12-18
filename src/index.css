@@ -443,7 +443,7 @@ html.dark button.bg-slate-900:hover {
   border-color: #FB7185 !important;
 }
 
-html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.dark textarea,
 html.dark select {
   background-color: #18181C !important;
@@ -623,6 +623,135 @@ html.dark .xmas-reindeer-stage.is-in {
   }
   46% {
     transform: scaleY(0.1);
+  }
+}
+
+/* ============================================================ */
+/* UI Accessibility Zoom Slider & Responsive Reflow             */
+/* ============================================================ */
+.zoom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.zoom-slider:focus {
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #be123c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.zoom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #9f1239;
+}
+
+html.dark .zoom-slider::-webkit-slider-thumb {
+  background: #e11d48;
+  border-color: #18181b;
+}
+
+.zoom-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #be123c;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.zoom-slider::-moz-range-thumb:hover {
+  transform: scale(1.12);
+  background: #9f1239;
+}
+
+html.dark .zoom-slider::-moz-range-thumb {
+  background: #e11d48;
+  border-color: #18181b;
+}
+
+/* Reflow multi-column card grids cleanly downwards at medium zoom (115% - 130%) */
+@media (max-width: 1535px) {
+  [data-ui-zoom="lg"] .xl\:grid-cols-6,
+  [data-ui-zoom="lg"] .lg\:grid-cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="lg"] .xl\:grid-cols-4,
+  [data-ui-zoom="lg"] .lg\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="lg"] .md\:grid-cols-6.lg\:grid-cols-12 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1365px) {
+  [data-ui-zoom="lg"] .lg\:grid-cols-3,
+  [data-ui-zoom="lg"] .md\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Reflow multi-column card grids cleanly downwards at high zoom (135% - 150%) */
+@media (max-width: 1279px) {
+  [data-ui-zoom="xl"] .md\:grid-cols-2,
+  [data-ui-zoom="xl"] .md\:grid-cols-3,
+  [data-ui-zoom="xl"] .lg\:grid-cols-2,
+  [data-ui-zoom="xl"] .lg\:grid-cols-3,
+  [data-ui-zoom="xl"] .lg\:grid-cols-4,
+  [data-ui-zoom="xl"] .xl\:grid-cols-4,
+  [data-ui-zoom="xl"] .sm\:grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-ui-zoom="xl"] .xl\:grid-cols-6,
+  [data-ui-zoom="xl"] .lg\:grid-cols-5,
+  [data-ui-zoom="xl"] .sm\:grid-cols-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .md\:grid-cols-6.lg\:grid-cols-12 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-ui-zoom="xl"] .lg\:grid-cols-3,
+  [data-ui-zoom="xl"] .md\:grid-cols-3,
+  [data-ui-zoom="xl"] .lg\:grid-cols-4,
+  [data-ui-zoom="xl"] .xl\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .xl\:grid-cols-6,
+  [data-ui-zoom="xl"] .lg\:grid-cols-5,
+  [data-ui-zoom="xl"] .sm\:grid-cols-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  [data-ui-zoom="xl"] .md\:grid-cols-6.lg\:grid-cols-12 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

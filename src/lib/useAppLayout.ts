@@ -1,13 +1,21 @@
 import { Platform, useWindowDimensions } from "react-native";
+import { useZoom } from "@/context/ZoomContext";
 
 export function useAppLayout() {
-  const { width, height } = useWindowDimensions();
+  const { width: rawWidth, height: rawHeight } = useWindowDimensions();
+  const { zoom } = useZoom();
+  const zoomFactor = zoom / 100;
 
   const isWeb = Platform.OS === "web";
   const isNative = Platform.OS !== "web";
 
-  const isMobile = width < 768;
-  const isTablet = width >= 768 && width < 1100;
+  // Effective CSS viewport width inside the zoomed workspace
+  const width = isWeb ? Math.round(rawWidth / zoomFactor) : rawWidth;
+  const height = isWeb ? Math.round(rawHeight / zoomFactor) : rawHeight;
+
+  // Keep isMobile tied to physical viewport width so the desktop sidebar doesn't disappear on zoom
+  const isMobile = rawWidth < 768;
+  const isTablet = !isMobile && width < 1100;
   const isDesktop = isWeb && width >= 1100;
   const isLargeDesktop = isWeb && width >= 1440;
 
@@ -25,6 +33,9 @@ export function useAppLayout() {
   return {
     width,
     height,
+    rawWidth,
+    rawHeight,
+    zoom,
     isWeb,
     isNative,
     isMobile,
