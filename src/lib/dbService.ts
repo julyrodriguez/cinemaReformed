@@ -442,6 +442,144 @@ export function startAfter(...values: any[]) {
 
 export const serverTimestamp = firestoreServerTimestamp;
 
+// Helper para construir la URL del servidor local para colecciones/queries y documentos
+function buildServerCollectionUrl(path: string[]): string | null {
+  if (path.length === 1 && path[0] === "cines") {
+    return `${API_BASE_URL}/cines`;
+  }
+  if (path.length === 3 && path[0] === "cines") {
+    const [_, cineId, subColName] = path;
+    return `${API_BASE_URL}/cines/${cineId}/${subColName}`;
+  }
+  if (path.length === 5 && path[0] === "cines") {
+    const [_, cineId, subColName, parentId, subSubColName] = path;
+    return `${API_BASE_URL}/cines/${cineId}/${subColName}/${parentId}/${subSubColName}`;
+  }
+  return null;
+}
+
+function buildServerDocUrl(path: string[]): string | null {
+  if (path.length === 2 && path[0] === "cines") {
+    const [_, cineId] = path;
+    return `${API_BASE_URL}/cines/${cineId}`;
+  }
+  if (path.length === 4 && path[0] === "cines") {
+    const [_, cineId, subColName, docId] = path;
+    return `${API_BASE_URL}/cines/${cineId}/${subColName}/${docId}`;
+  }
+  if (path.length === 6 && path[0] === "cines") {
+    const [_, cineId, subColName, parentId, subSubColName, docId] = path;
+    return `${API_BASE_URL}/cines/${cineId}/${subColName}/${parentId}/${subSubColName}/${docId}`;
+  }
+  return null;
+}
+
+async function fetchServerCollectionSnapshot(dbRef: DbRef) {
+  const url = buildServerCollectionUrl(dbRef.path);
+  if (!url) return null;
+
+  const token = await getAuthToken();
+  if (!token) throw new Error("Usuario no autenticado");
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  const res = await fetch(url, {
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    signal: controller.signal
+  });
+  clearTimeout(timeoutId);
+
+  if (!res.ok) {
+    throw new Error(`Error HTTP: ${res.status}`);
+  }
+
+  const data = await res.json();
+  const filteredData = applyConstraints(data, dbRef.constraints || []);
+
+  const docs = filteredData.map((docData: any) => ({
+    id: docData.id,
+    exists: () => true,
+    data: () => docData,
+    get: (field: string) => docData[field]
+  }));
+
+  return {
+    empty: docs.length === 0,
+    size: docs.length,
+    docs,
+    forEach: (cb: (docSnap: any) => void) => docs.forEach(cb),
+  } as any;
+}
+
+async function fetchServerDocSnapshot(dbRef: DbRef) {
+  const url = buildServerDocUrl(dbRef.path);
+  if (!url) return null;
+
+  const token = await getAuthToken();
+  if (!token) throw new Error("Usuario no autenticado");
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+  const res = await fetch(url, {
+    headers: {
+      "Authorization": `Bearer ${token}`
+    },
+    signal: controller.signal
+  });
+  clearTimeout(timeoutId);
+
+  if (res.status === 404) {
+    return {
+      id: dbRef.path[dbRef.path.length - 1],
+      exists: () => false,
+      data: () => undefined,
+      get: () => undefined,
+    } as any;
+  }
+
+  if (!res.ok) {
+    throw new Error(`Error HTTP: ${res.status}`);
+  }
+
+  const data = await res.json();
+  return {
+    id: dbRef.path[dbRef.path.length - 1],
+    exists: () => true,
+    data: () => data,
+    get: (field: string) => data[field]
+  } as any;
+}
+
+// Bus local para refrescar listeners onSnapshot inmediatamente tras escrituras en el servidor local
+type LocalSnapshotEntry = {
+  pathKey: string;
+  refresh: () => void;
+};
+const localSnapshotEntries = new Set<LocalSnapshotEntry>();
+
+function notifyLocalSnapshotListeners(mutatedPath: string[]) {
+  const mutatedKey = mutatedPath.join("/");
+  const parentKey = mutatedPath.length > 1 ? mutatedPath.slice(0, -1).join("/") : "";
+
+  localSnapshotEntries.forEach((entry) => {
+    if (
+      entry.pathKey === mutatedKey ||
+      (parentKey && entry.pathKey === parentKey) ||
+      mutatedKey.startsWith(entry.pathKey + "/")
+    ) {
+      try {
+        entry.refresh();
+      } catch (err) {
+        console.warn("[DB Service] Error refrescando listener local:", err);
+      }
+    }
+  });
+}
+
 // 4. Mock de getDocs() (Lectura de colecciones)
 export async function getDocs(dbRef: DbRef) {
   if (fallbackModeActive) {
@@ -450,58 +588,12 @@ export async function getDocs(dbRef: DbRef) {
   }
 
   try {
-    const token = await getAuthToken();
-    if (!token) throw new Error("Usuario no autenticado");
-
-    // Construir ruta de la API según los segmentos
-    // Ruta en Firestore: cines/{cineId}/{subColName} o cines/{cineId}/{subColName}/{parentId}/{subSubColName}
-    const path = dbRef.path;
-    let url = "";
-
-    if (path.length === 1 && path[0] === "cines") {
-      url = `${API_BASE_URL}/cines`;
-    } else if (path.length === 3 && path[0] === "cines") {
-      const [_, cineId, subColName] = path;
-      url = `${API_BASE_URL}/cines/${cineId}/${subColName}`;
-    } else if (path.length === 5 && path[0] === "cines") {
-      const [_, cineId, subColName, parentId, subSubColName] = path;
-      url = `${API_BASE_URL}/cines/${cineId}/${subColName}/${parentId}/${subSubColName}`;
-    } else {
+    const snap = await fetchServerCollectionSnapshot(dbRef);
+    if (!snap) {
       // Si la colección no sigue el patrón estándar, usar fallback a Firestore directamente
       return await firestoreGetDocs(dbRef.firestoreRef);
     }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 segundos de timeout
-
-    const res = await fetch(url, {
-      headers: {
-        "Authorization": `Bearer ${token}`
-      },
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      throw new Error(`Error HTTP: ${res.status}`);
-    }
-
-    const data = await res.json();
-
-    // Aplicar las restricciones de consulta (filtros, orden, límite, paginación) localmente
-    const filteredData = applyConstraints(data, dbRef.constraints || []);
-
-    // Mapear el array JSON devuelto a la estructura de QuerySnapshot que espera Firestore
-    return {
-      empty: filteredData.length === 0,
-      size: filteredData.length,
-      docs: filteredData.map((docData: any) => ({
-        id: docData.id,
-        exists: () => true,
-        data: () => docData,
-        get: (field: string) => docData[field]
-      })) as any
-    };
+    return snap;
   } catch (err: any) {
     console.warn("[DB Service] Error al conectar con la API local en getDocs, usando fallback a Firestore:", err.message);
     // Intentar leer de Firestore sin alterar el estado global de conexión del servidor
@@ -516,48 +608,11 @@ export async function getDoc(dbRef: DbRef) {
   }
 
   try {
-    const token = await getAuthToken();
-    if (!token) throw new Error("Usuario no autenticado");
-
-    const path = dbRef.path;
-    let url = "";
-
-    if (path.length === 2 && path[0] === "cines") {
-      const [_, cineId] = path;
-      url = `${API_BASE_URL}/cines/${cineId}`;
-    } else if (path.length === 4 && path[0] === "cines") {
-      const [_, cineId, subColName, docId] = path;
-      url = `${API_BASE_URL}/cines/${cineId}/${subColName}/${docId}`;
-    } else {
+    const snap = await fetchServerDocSnapshot(dbRef);
+    if (!snap) {
       return await firestoreGetDoc(dbRef.firestoreRef);
     }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-    const res = await fetch(url, {
-      headers: {
-        "Authorization": `Bearer ${token}`
-      },
-      signal: controller.signal
-    });
-    clearTimeout(timeoutId);
-
-    if (res.status === 404) {
-      return { exists: () => false, data: () => null };
-    }
-
-    if (!res.ok) {
-      throw new Error(`Error HTTP: ${res.status}`);
-    }
-
-    const data = await res.json();
-    return {
-      id: path[path.length - 1],
-      exists: () => true,
-      data: () => data,
-      get: (field: string) => data[field]
-    } as any;
+    return snap;
   } catch (err: any) {
     console.warn("[DB Service] Error en getDoc al conectar con la API, usando Firestore:", err.message);
     // Usar Firestore para este documento puntual sin marcar el servidor como offline
@@ -643,6 +698,7 @@ export async function addDoc(dbRef: DbRef, data: any) {
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
 
     const result = await res.json();
+    notifyLocalSnapshotListeners([...path, result.id]);
     return { id: result.id };
   } catch (err: any) {
     console.error("[DB Service] Error en addDoc:", err.message);
@@ -684,6 +740,7 @@ export async function setDoc(dbRef: DbRef, data: any, options?: any) {
     });
 
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+    notifyLocalSnapshotListeners(path);
     return { success: true };
   } catch (err: any) {
     console.error("[DB Service] Error en setDoc:", err.message);
@@ -722,6 +779,7 @@ export async function updateDoc(dbRef: DbRef, data: any) {
     });
 
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+    notifyLocalSnapshotListeners(path);
     return { success: true };
   } catch (err: any) {
     console.error("[DB Service] Error en updateDoc:", err.message);
@@ -758,6 +816,7 @@ export async function deleteDoc(dbRef: DbRef) {
     });
 
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+    notifyLocalSnapshotListeners(path);
     return { success: true };
   } catch (err: any) {
     console.error("[DB Service] Error en deleteDoc:", err.message);
@@ -766,22 +825,131 @@ export async function deleteDoc(dbRef: DbRef) {
 }
 
 // 10. Mock de onSnapshot() (Escucha en tiempo real)
-// Apunta a Firestore directamente, lo que garantiza el tiempo real y el modo de respaldo nativos
+// Prioriza el servidor local Docker (MongoDB) para mostrar siempre lo guardado en el servidor,
+// refresca al instante ante escrituras locales y usa Firestore como señal de cambios remotos y respaldo offline.
 export function onSnapshot(dbRef: DbRef, callback: any, errorCallback?: any) {
-  return firestoreOnSnapshot(
+  const isDocRef = dbRef.type === "document";
+  const serverUrl = isDocRef
+    ? buildServerDocUrl(dbRef.path)
+    : buildServerCollectionUrl(dbRef.path);
+
+  if (!serverUrl) {
+    return firestoreOnSnapshot(
+      dbRef.firestoreRef,
+      (snapshot: any) => callback(snapshot),
+      (err: any) => {
+        if (errorCallback) errorCallback(err);
+        else console.error("[DB Service] Error en onSnapshot:", err);
+      }
+    );
+  }
+
+  let active = true;
+  let hasEmittedFromServer = false;
+  let initialServerFetchDone = false;
+  let pendingFirestoreSnap: any = null;
+  let firstFirestoreEvent = true;
+
+  const fetchFromServer = async (): Promise<boolean> => {
+    if (!active || fallbackModeActive) return false;
+    try {
+      const snap = isDocRef
+        ? await fetchServerDocSnapshot(dbRef)
+        : await fetchServerCollectionSnapshot(dbRef);
+      if (!active || !snap) return false;
+      hasEmittedFromServer = true;
+      pendingFirestoreSnap = null;
+      callback(snap);
+      return true;
+    } catch (err: any) {
+      console.warn("[DB Service] onSnapshot no pudo leer del servidor local, usando Firestore:", err?.message || err);
+      return false;
+    }
+  };
+
+  // 1. Lectura inicial directa desde el servidor local (si falla o está offline, cae a Firestore)
+  fetchFromServer().then((ok) => {
+    initialServerFetchDone = true;
+    if (!ok && active && pendingFirestoreSnap) {
+      const snapToEmit = pendingFirestoreSnap;
+      pendingFirestoreSnap = null;
+      callback(snapToEmit);
+    }
+  });
+
+  // 2. Refresco instantáneo cuando la propia app escribe/borra en el servidor local
+  const localEntry: LocalSnapshotEntry = {
+    pathKey: dbRef.path.join("/"),
+    refresh: () => {
+      fetchFromServer();
+    },
+  };
+  localSnapshotEntries.add(localEntry);
+
+  // 3. Si el servidor vuelve a estar online (ej. vuelve la luz), retomar lectura desde el servidor local
+  let lastKnownStatus: ServerStatus = getServerStatus();
+  const unsubStatus = subscribeServerStatus((newStatus) => {
+    if (!active) return;
+    if (newStatus === "online" && lastKnownStatus !== "online") {
+      fetchFromServer();
+    }
+    lastKnownStatus = newStatus;
+  });
+
+  // 4. Refresco periódico liviano (solo si la pestaña está visible) por si Firestore falla pero otro equipo editó en Docker
+  const pollInterval = setInterval(() => {
+    if (!active || fallbackModeActive) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    fetchFromServer();
+  }, 20000);
+
+  // 5. Escucha de Firestore como señal de cambios en otros equipos y respaldo offline (ej. corte de luz)
+  const unsubFirestore = firestoreOnSnapshot(
     dbRef.firestoreRef,
     (snapshot: any) => {
-      // Mapeamos los datos para asegurar compatibilidad
-      callback(snapshot);
+      if (!active) return;
+      if (fallbackModeActive) {
+        callback(snapshot);
+        return;
+      }
+
+      if (firstFirestoreEvent) {
+        firstFirestoreEvent = false;
+        if (!hasEmittedFromServer) {
+          if (initialServerFetchDone) {
+            // El servidor local ya falló antes de que llegara Firestore: mostrar Firebase de inmediato
+            callback(snapshot);
+          } else {
+            // Guardarlo por si la lectura inicial al servidor local falla
+            pendingFirestoreSnap = snapshot;
+          }
+        }
+        return;
+      }
+
+      // Cambio remoto detectado: leer la versión autoritativa desde el servidor local (o Firebase si falló)
+      fetchFromServer().then((ok) => {
+        if (!ok && active) {
+          callback(snapshot);
+        }
+      });
     },
     (err: any) => {
-      if (errorCallback) {
-        errorCallback(err);
-      } else {
-        console.error("[DB Service] Error en onSnapshot:", err);
+      if (!active) return;
+      if (!hasEmittedFromServer) {
+        if (errorCallback) errorCallback(err);
+        else console.error("[DB Service] Error en onSnapshot:", err);
       }
     }
   );
+
+  return () => {
+    active = false;
+    localSnapshotEntries.delete(localEntry);
+    unsubStatus();
+    clearInterval(pollInterval);
+    unsubFirestore();
+  };
 }
 
 // 11. Mock de httpsCallable() para interceptar funciones de Firebase y llamarlas en el backend local

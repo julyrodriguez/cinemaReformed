@@ -76,6 +76,23 @@ export async function checkIpAccess(): Promise<IpAccessStatus> {
     };
   }
 
+  // 2. Si todavía se está verificando el estado del servidor, esperar el health check
+  // antes de intentar la llamada (evita esperar timeouts de 6-10s o caer en Cloud Functions)
+  if (getServerStatus() === "checking") {
+    const healthy = await checkServerHealth().catch(() => false);
+    if (!healthy || isFallbackMode() || getServerStatus() === "offline") {
+      console.warn("[checkIpAccess] Servidor offline confirmado en health check. Validación de IP salteada (modo lectura).");
+      return {
+        state: "authorized",
+        ip: "desconectado",
+        cineId: "offline",
+        nombre: null,
+        serverOffline: true,
+        skipped: true,
+      };
+    }
+  }
+
   try {
     const fn = httpsCallable<undefined, CheckIpAccessResponse>(
       functions,

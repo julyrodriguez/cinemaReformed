@@ -41,6 +41,7 @@ import {
   useServerStatus,
   isFallbackMode,
   checkServerHealth,
+  getServerStatus,
 } from "@/lib/dbService";
 import {
   authorizeCurrentIp,
@@ -351,12 +352,14 @@ export default function Home() {
 
   useEffect(() => {
     let cancelled = false;
+    let completed = false;
     if (!user || sessionLoading) return;
     if (ipCheckStartedRef.current) return;
 
     ipCheckStartedRef.current = true;
 
     if (isOficinas) {
+      completed = true;
       setIpCheckState({ state: "authorized" });
       return;
     }
@@ -365,6 +368,7 @@ export default function Home() {
       cineId === "parquebrown" ||
       (user?.email && user.email.toLowerCase().includes("parquebrown"))
     ) {
+      completed = true;
       setIpCheckState({ state: "authorized" });
       return;
     }
@@ -375,6 +379,7 @@ export default function Home() {
       setIpCheckState({ state: "checking" });
       const res = await checkIpAccess();
       if (cancelled) return;
+      completed = true;
 
       if (res.state === "authorized") {
         setIpCheckState({
@@ -391,8 +396,9 @@ export default function Home() {
       } else if (res.state === "error") {
         const offline =
           isFallbackMode() ||
-          isServerOffline ||
+          getServerStatus() === "offline" ||
           !(await checkServerHealth().catch(() => false));
+        if (cancelled) return;
         if (offline) {
           setIpCheckState({
             state: "authorized",
@@ -413,8 +419,26 @@ export default function Home() {
     run();
     return () => {
       cancelled = true;
+      if (!completed) {
+        ipCheckStartedRef.current = false;
+      }
     };
-  }, [user, sessionLoading, isOficinas, displayName, cineId, isServerOffline]);
+  }, [user, sessionLoading, isOficinas, displayName, cineId]);
+
+  useEffect(() => {
+    if (!user || sessionLoading) return;
+    if (
+      isServerOffline &&
+      (ipCheckState.state === "idle" || ipCheckState.state === "checking")
+    ) {
+      ipCheckStartedRef.current = true;
+      setIpCheckState({
+        state: "authorized",
+        serverOffline: true,
+        skipped: true,
+      });
+    }
+  }, [user, sessionLoading, isServerOffline, ipCheckState.state]);
 
   useEffect(() => {
     if (!cineId) {
