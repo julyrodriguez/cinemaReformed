@@ -381,9 +381,16 @@ export function buildDailyProgramming(
       const inicio = normalizeTime(match[1]);
       const fin = normalizeTime(match[2]);
 
-      const sortInicio = timeToMinutes(inicio);
-      if (sortInicio >= 119 && sortInicio <= 300) {
+      const startMinutes = timeToMinutes(inicio);
+      // Permitir trasnoches que arranquen hasta las 04:00 (240 min); descartar entre 04:01 y 05:59
+      if (startMinutes > 240 && startMinutes < 360) {
         continue;
+      }
+
+      const sortInicio = timeToMinutesForLateNight(inicio);
+      let sortFin = timeToMinutesForLateNight(fin);
+      if (sortFin < sortInicio) {
+        sortFin += 24 * 60;
       }
 
       let creditosHoraReloj = "";
@@ -397,8 +404,8 @@ export function buildDailyProgramming(
         calificacion: movie.calificacion,
         inicio,
         fin,
-        sortInicio: timeToMinutesForLateNight(inicio),
-        sortFin: timeToMinutesForLateNight(fin),
+        sortInicio,
+        sortFin,
         creditosHoraReloj: creditosHoraReloj || "",
         horaCreditoOriginal: matchedCredito?.horaCredito || "",
       });

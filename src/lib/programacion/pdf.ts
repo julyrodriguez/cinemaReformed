@@ -142,8 +142,9 @@ export async function parseWeeklyProgrammingPDF(uri: string): Promise<ParsePDFRe
   let currentMovie: typeof moviesList[0] | null = null;
 
   for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-    // Restablecer el puntero de película al iniciar cada página nueva
-    currentMovie = null;
+    // No reiniciar currentMovie al cambiar de página: una sala/película puede
+    // continuar con sus horarios (ej. tarde/noche/trasnoche) en la página siguiente
+    // sin repetir el título ni el encabezado de Pantalla.
 
     const page = await pdf.getPage(pageNum);
     const textContent = await page.getTextContent();
@@ -233,7 +234,11 @@ export async function parseWeeklyProgrammingPDF(uri: string): Promise<ParsePDFRe
             !/end\s+time/i.test(trimmed) &&
             !/hora\s+fin/i.test(trimmed) &&
             !/hora\s+de\s+fin/i.test(trimmed) &&
-            !/from\s+\d{1,2}\/\d{1,2}/i.test(trimmed)
+            !/from\s+\d{1,2}\/\d{1,2}/i.test(trimmed) &&
+            !/^note\s*:/i.test(trimmed) &&
+            !/^nota\s*:/i.test(trimmed) &&
+            !/sessions\s+that\s+are\s+not\s+open/i.test(trimmed) &&
+            !/sesiones\s+que\s+no\s+est/i.test(trimmed)
           ) {
             titleParts.push(el);
           }
@@ -271,7 +276,11 @@ export async function parseWeeklyProgrammingPDF(uri: string): Promise<ParsePDFRe
           /end\s+time/i.test(lineTitle) ||
           /hora\s+fin/i.test(lineTitle) ||
           /hora\s+de\s+fin/i.test(lineTitle) ||
-          /from\s+\d{1,2}\/\d{1,2}/i.test(lineTitle);
+          /from\s+\d{1,2}\/\d{1,2}/i.test(lineTitle) ||
+          /^note\s*:/i.test(lineTitle) ||
+          /^nota\s*:/i.test(lineTitle) ||
+          /sessions\s+that\s+are\s+not\s+open/i.test(lineTitle) ||
+          /sesiones\s+que\s+no\s+est/i.test(lineTitle);
 
         if (!isHeaderMetadata && lineTitle.length > 0) {
           // Continuation if the current movie is "incomplete" (doesn't have rating parentheses yet)
